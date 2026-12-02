@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador · Pasteurizadora HTST</title>
+<link rel="icon" href="assets/img/logo-famo.webp">
+<style>
+@font-face{font-family:"Archivo";src:url(assets/fonts/archivo-latin-wdth-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(assets/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(assets/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+html{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+h1,h2,h3,.eyebrow,.ph{font-stretch:86%}
+html.embebido body{background:transparent;padding:2px}
+</style>
+<script>if(window.self!==window.top)document.documentElement.className='embebido'</script>
+</head>
+<body>
+<style>
+/* Layout: barra superior con logo Famo, fase y mando; diagrama de proceso a la izquierda, consignas y estado a la derecha; tendencia y eventos abajo. Tema claro único y suave (decisión explícita del usuario). */
+:root{
+  --bg:#F4F6F8; --surface:#FFFFFF; --surface-2:#F6F8FA; --ink:#2A353B; --muted:#6A7880; --faint:#9CA8AE; --line:#E3E8EC;
+  --accent:#5D8FCB; --accent-soft:#E9F1FA;
+  --hot:#EFA08D; --warm:#F1CB8B; --cold:#A2C7E6; --steam:#C6BFE2; --pipe:#DDE4E8;
+  --good:#4FA684; --good-soft:#E4F4EC; --warn:#D2A04A; --warn-soft:#FBF2E0; --crit:#D96C64; --crit-soft:#FCEAE8;
+  --brand:#D8322F;
+  --font-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --font-body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-data:"Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:16px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 28px}
+.app{max-width:1360px;margin:0 auto;display:grid;gap:16px}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spacing:.01em}
+.num{font-family:var(--font-data);font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 2px rgba(40,60,80,.04),0 8px 24px rgba(40,60,80,.04)}
+.eyebrow{font-family:var(--font-display);font-weight:600;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Barra superior */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{height:56px;width:auto;display:block;flex:none}
+.brand .divider{width:1px;align-self:stretch;background:var(--line);margin:4px 2px}
+@media (max-width:520px){.logo{height:46px}}
+.brand h1{font-size:24px;font-weight:700;line-height:1.1;color:var(--ink)}
+.brand p{margin:0;color:var(--muted);font-size:13.5px}
+.phases{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ph{font-family:var(--font-display);font-weight:600;font-size:13.5px;padding:6px 11px;border-radius:999px;color:var(--faint);background:transparent;border:1px solid var(--line);display:flex;align-items:center;gap:7px}
+.ph::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.55}
+.ph.on{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.ph.on::before{opacity:1}
+.ph.alarm{color:var(--crit);background:var(--crit-soft);border-color:transparent}
+.ph.alarm::before{opacity:1;animation:blink 1.1s steps(2,start) infinite}
+.ph.stop{color:var(--muted);background:var(--surface-2)}
+.sep{width:14px;height:1px;background:var(--line)}
+.ctrls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.clock{font-size:15px;color:var(--muted);padding-right:4px}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:5px 10px;border-radius:7px;font-family:var(--font-data);font-size:13px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--faint)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn.primary.stop{background:var(--surface);color:var(--crit);border-color:var(--crit)}
+.btn svg{width:14px;height:14px}
+
+/* Rejilla principal */
+.main{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1100px){.main{grid-template-columns:minmax(0,1fr) 340px}.trend{grid-column:1}.log{grid-column:2}}
+.diagram{padding:16px 16px 10px;min-width:0;display:grid;gap:12px;align-content:start}
+.dhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.reads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.reads{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.read{background:var(--surface-2);border-radius:11px;padding:9px 12px;display:grid;gap:1px;min-width:0}
+.read .k{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read .v{font-size:22px;font-weight:500;line-height:1.2}
+.read .v small{font-size:13px;color:var(--muted);font-weight:400;margin-left:2px}
+.read .sp{font-size:12.5px;color:var(--faint);font-family:var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read .bar{height:3px;border-radius:2px;margin-top:5px;background:var(--line);overflow:hidden}
+.read .bar i{display:block;height:100%;width:50%;border-radius:2px;transition:width .4s}
+.banner{display:flex;gap:10px;align-items:flex-start;border-radius:11px;padding:10px 12px;font-size:14px;background:var(--crit-soft);color:var(--ink)}
+.banner b{color:var(--crit)}
+.banner svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--crit)}
+.svgwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px}
+.svgwrap svg{display:block;width:100%;min-width:760px;height:auto}
+.hint{font-size:12.5px;color:var(--faint);margin:0}
+.swipe{display:none;font-size:12.5px;color:var(--muted);margin:0}
+@media (max-width:800px){.swipe{display:block}}
+.kv .s{font-size:12.5px;color:var(--faint)}
+
+/* SVG */
+.pipe{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;transition:stroke .6s}
+.pipe.idle{stroke:var(--pipe)!important}
+.flow{fill:none;stroke:var(--surface);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15;opacity:.85;animation:flow 1.1s linear infinite}
+.flow.idle{opacity:0}
+@keyframes flow{to{stroke-dashoffset:-15.1}}
+.equip{fill:var(--surface);stroke:var(--faint);stroke-width:1.5}
+.lbl{font-family:var(--font-display);font-weight:600;font-size:13px;fill:var(--muted);letter-spacing:.02em}
+.lbl-s{font-family:var(--font-body);font-size:11.5px;fill:var(--faint)}
+.halo{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.badge rect{fill:var(--surface);stroke:var(--line)}
+.badge .bk{font-family:var(--font-display);font-weight:600;font-size:11px;fill:var(--muted)}
+.badge .bv{font-family:var(--font-data);font-size:13px;font-weight:500;fill:var(--ink)}
+.badge.alert rect{stroke:var(--crit);fill:var(--crit-soft)}
+.badge.alert .bv{fill:var(--crit)}
+.sensor{fill:var(--surface);stroke:var(--muted);stroke-width:1.5}
+.lead{stroke:var(--faint);stroke-width:1;stroke-dasharray:2 2}
+.band-txt{font-family:var(--font-display);font-weight:600;font-size:13px;fill:var(--ink);letter-spacing:.03em}
+.plate{stroke:var(--line);stroke-width:1.2}
+.impeller{transform-box:fill-box;transform-origin:center;animation:spin 1.2s linear infinite}
+.impeller.idle{animation:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.valve path{stroke:var(--muted);stroke-width:1.3}
+.arrow{fill:var(--surface);opacity:.9}
+@keyframes blink{50%{opacity:.15}}
+
+/* Panel lateral */
+.side{display:grid;gap:16px;align-content:start;min-width:0}
+.panel{padding:16px;display:grid;gap:16px}
+.panel h2{font-size:18px;font-weight:600}
+.sp-row{display:grid;gap:6px}
+.sp-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sp-top label{font-weight:600;font-size:14.5px}
+.sp-top .tag{font-size:12px;color:var(--muted);font-weight:400;display:block}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);display:grid;place-items:center;font-size:17px;line-height:1;color:var(--ink)}
+.stepper button:hover{border-color:var(--faint)}
+.stepper output{min-width:96px;text-align:center;font-size:19px;font-weight:500}
+.stepper output small{font-size:12.5px;color:var(--muted);font-weight:400}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;margin:2px 0 0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) 0 var(--p,50%),var(--line) var(--p,50%) 100%)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--accent)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);margin-top:-6px;box-shadow:0 1px 3px rgba(40,60,80,.18)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);box-shadow:0 1px 3px rgba(40,60,80,.18)}
+.sp-note{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sp-note .dot{width:7px;height:7px;border-radius:50%;background:var(--good);flex:none}
+.sp-note.bad .dot{background:var(--crit)}
+.sp-note.bad{color:var(--crit)}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);list-style:none;display:flex;align-items:center;gap:6px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+details[open] summary::before{transform:rotate(45deg)}
+details .inner{display:grid;gap:14px;margin-top:14px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.switch{position:relative;width:42px;height:24px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);padding:0;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--faint);transition:transform .2s,background .2s}
+.switch[aria-checked="true"]{background:var(--crit-soft);border-color:var(--crit)}
+.switch[aria-checked="true"]::after{transform:translateX(18px);background:var(--crit)}
+
+.v1{border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;background:var(--good-soft)}
+.v1 .ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--good);flex:none}
+.v1 .ico svg{width:18px;height:18px}
+.v1 b{display:block;font-family:var(--font-display);font-size:17px;color:var(--good)}
+.v1 span{font-size:13px;color:var(--muted)}
+.v1.div{background:var(--crit-soft)}.v1.div .ico,.v1.div b{color:var(--crit)}
+.v1.idle{background:var(--surface-2)}.v1.idle .ico,.v1.idle b{color:var(--muted)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv div{background:var(--surface-2);border-radius:10px;padding:9px 11px;display:grid;gap:2px;min-width:0}
+.kv .k{font-size:12.5px;color:var(--muted)}
+.kv .v{font-size:17px;font-weight:500}
+.meter{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;border-radius:3px;transition:width .4s}
+
+/* Tendencia y eventos */
+.trend,.log{padding:16px;display:grid;gap:12px;min-width:0;align-content:start}
+.thead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px 4px 8px;font-size:13px;display:flex;align-items:center;gap:6px;color:var(--ink)}
+.legend button i{width:14px;height:3px;border-radius:2px;display:block}
+.legend button[aria-pressed="false"]{color:var(--faint);opacity:.6}
+.chart{position:relative;height:240px}
+.chart canvas{position:absolute;inset:0;width:100%;height:100%}
+.events{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:300px;overflow:auto}
+.events li{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.events li:last-child{border-bottom:0}
+.events time{font-size:12.5px;color:var(--faint);padding-top:1px}
+.events .m{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.events .m i{width:7px;height:7px;border-radius:50%;margin-top:6px;flex:none;background:var(--accent)}
+.events .warn i{background:var(--warn)}.events .crit i{background:var(--crit)}.events .good i{background:var(--good)}
+@media (prefers-reduced-motion:reduce){.flow,.impeller,.ph.alarm::before{animation:none}.flow{opacity:.5}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <img class="logo" alt="Famo Alimentos" src="data:image/webp;base64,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">
+      <span class="divider" aria-hidden="true"></span>
+      <div>
+        <h1>Pasteurizadora HTST</h1>
+        <p>Famo Alimentos · receta Queso San Roque · simulador</p>
+      </div>
+    </div>
+    <div class="phases" id="phases" aria-label="Fase del ciclo">
+      <span class="ph" data-ph="Preparación">Preparación</span><span class="sep"></span>
+      <span class="ph" data-ph="Estabilización">Estabilización</span><span class="sep"></span>
+      <span class="ph" data-ph="Producción">Producción</span>
+      <span class="ph" data-ph="Desvío" id="phDiv" hidden>Desvío</span>
+      <span class="ph stop" data-ph="Detenido" id="phStop" hidden>Detenido</span>
+    </div>
+    <div class="ctrls">
+      <span class="clock num" id="clock">09:50:33</span>
+      <div class="seg" role="group" aria-label="Velocidad de simulación">
+        <button id="sp1" aria-pressed="true" data-speed="1">1×</button>
+        <button id="sp5" aria-pressed="false" data-speed="5">5×</button>
+        <button id="sp20" aria-pressed="false" data-speed="20">20×</button>
+      </div>
+      <button class="btn primary stop" id="runBtn"><svg viewBox="0 0 14 14"><rect x="2" y="2" width="10" height="10" rx="2" fill="currentColor"/></svg><span>Detener</span></button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="card diagram" aria-label="Diagrama de proceso">
+      <div class="reads">
+        <div class="read"><span class="k">TT1 · Salida calentamiento</span><span class="v num"><span id="rTT1">73.5</span><small>°C</small></span><span class="sp num" id="rTT1sp">Consigna 73.5 °C</span><span class="bar"><i id="bTT1"></i></span></div>
+        <div class="read"><span class="k">TT4 · Fin de retención</span><span class="v num"><span id="rTT4">72.3</span><small>°C</small></span><span class="sp num" id="rTT4sp">Mínimo legal 72.0 °C</span><span class="bar"><i id="bTT4"></i></span></div>
+        <div class="read"><span class="k">TT2 · Salida a tina</span><span class="v num"><span id="rTT2">37.0</span><small>°C</small></span><span class="sp num" id="rTT2sp">Consigna 37.0 °C</span><span class="bar"><i id="bTT2"></i></span></div>
+        <div class="read"><span class="k">TT5 · Agua caliente</span><span class="v num"><span id="rTT5">74.8</span><small>°C</small></span><span class="sp num" id="rTT5sp">TT5 − TT1 = 1.3 °C</span><span class="bar"><i id="bTT5"></i></span></div>
+      </div>
+      <div class="banner" id="banner" hidden>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3 2.5 16.5h15z"/><path d="M10 8.5v3.5M10 14.4v.1"/></svg>
+        <div id="bannerTxt"><b>Desvío activo.</b> TT4 bajo el mínimo legal.</div>
+      </div>
+      <p class="swipe">Desliza el diagrama hacia los lados para verlo completo.</p>
+      <div class="svgwrap">
+        <svg id="pid" viewBox="0 0 1000 565" role="img" aria-label="Diagrama de la pasteurizadora: tanque de balance, intercambiador de placas, tubo de retención, válvula de desvío y tina">
+          <defs>
+            <linearGradient id="tscale" x1="0" x2="1">
+              <stop id="g0" offset="0" stop-color="#7DAFD3"/><stop id="g1" offset=".5" stop-color="#E3B860"/><stop id="g2" offset="1" stop-color="#E2876F"/>
+            </linearGradient>
+            <clipPath id="clipTank"><rect x="51" y="341" width="88" height="128" rx="11"/></clipPath>
+            <clipPath id="clipVat"><path d="M701,346 V420 Q701,444 725,444 H825 Q849,444 849,420 V346 Z"/></clipPath>
+          </defs>
+
+          <!-- escala -->
+          <text class="lbl-s" x="40" y="34">Color de línea por temperatura</text>
+          <rect x="40" y="42" width="190" height="7" rx="3.5" fill="url(#tscale)"/>
+          <text class="lbl-s num" x="40" y="64">5 °C</text>
+          <text class="lbl-s num" x="135" y="64" text-anchor="middle">40 °C</text>
+          <text class="lbl-s num" x="230" y="64" text-anchor="end">75 °C</text>
+
+          <!-- tuberías -->
+          <g id="pipes">
+            <path id="p-steam" class="pipe" d="M40,140 H190"/>
+            <path id="p-hws" class="pipe" d="M300,140 H360 V215 H430"/>
+            <path id="p-hwr" class="pipe" d="M430,250 H245 V175"/>
+            <path id="p-raw" class="pipe" d="M95,470 V490 H330 V320 H430"/>
+            <path id="p-heat" class="pipe" d="M590,225 H640 V160 H860 A17.5,17.5 0 0 0 860,125 H660 A17.5,17.5 0 0 1 660,90 H901"/>
+            <path id="p-fwd" class="pipe" d="M915,104 V300 H590"/>
+            <path id="p-div" class="pipe" d="M929,90 H960 V545 H25 V318 H95 V340"/>
+            <path id="p-out" class="pipe" d="M590,395 H700"/>
+            <path id="p-cwi" class="pipe" d="M770,482 H545 V425"/>
+            <path id="p-cwo" class="pipe" d="M475,425 V470 H395"/>
+          </g>
+          <g id="flows"></g>
+          <g id="arrows"></g>
+
+          <!-- vapor y calentador -->
+          <text class="lbl" x="40" y="126">Vapor</text>
+          <g class="valve" transform="translate(115,140)">
+            <path d="M-11,-8 L0,0 L-11,8 Z M11,-8 L0,0 L11,8 Z" fill="var(--surface)"/>
+            <path d="M0,0 V-14 M-6,-14 H6" fill="none"/>
+          </g>
+          <text class="lbl-s" x="115" y="167" text-anchor="middle">SV</text>
+          <text class="lbl-s num" x="115" y="182" text-anchor="middle" id="tSV">80 %</text>
+          <rect class="equip" x="190" y="105" width="110" height="70" rx="10"/>
+          <text class="lbl" x="245" y="135" text-anchor="middle">Calentador</text>
+          <text class="lbl-s" x="245" y="152" text-anchor="middle">agua caliente</text>
+          <circle class="sensor" cx="330" cy="140" r="4"/>
+          <g class="badge" id="bdTT5" transform="translate(302,92)"><rect width="78" height="30" rx="8"/><text class="bk" x="8" y="19">TT5</text><text class="bv" x="70" y="20" text-anchor="end" id="sTT5">74.8</text></g>
+          <!-- bomba agua caliente -->
+          <g transform="translate(380,215)">
+            <circle class="equip" r="14"/>
+            <g class="impeller" id="impPHW"><path d="M0,-8 L3,0 L-3,0 Z M7,4 L0,2 L2,-2 Z M-7,4 L-2,-2 L0,2 Z" fill="var(--muted)"/></g>
+          </g>
+          <text class="lbl-s" x="380" y="194" text-anchor="middle">PHW</text>
+
+          <!-- intercambiador de placas -->
+          <g id="phe">
+            <rect x="430" y="195" width="160" height="230" rx="9" fill="var(--surface)" stroke="var(--faint)" stroke-width="1.5"/>
+            <rect id="bandH" x="431" y="196" width="158" height="69" fill="var(--hot)" opacity=".16"/>
+            <rect id="bandR" x="431" y="265" width="158" height="90" fill="var(--warm)" opacity=".16"/>
+            <rect id="bandC" x="431" y="355" width="158" height="69" fill="var(--cold)" opacity=".18"/>
+            <g id="plates"></g>
+            <line x1="430" y1="265" x2="590" y2="265" stroke="var(--faint)" stroke-width="1.2"/>
+            <line x1="430" y1="355" x2="590" y2="355" stroke="var(--faint)" stroke-width="1.2"/>
+            <text class="band-txt halo" x="510" y="234" text-anchor="middle">Calentamiento</text>
+            <text class="band-txt halo" x="510" y="314" text-anchor="middle">Regeneración</text>
+            <text class="band-txt halo" x="510" y="394" text-anchor="middle">Enfriamiento</text>
+          </g>
+          <circle class="sensor" cx="430" cy="270" r="4"/>
+          <g class="badge" id="bdTT3" transform="translate(342,276)"><rect width="78" height="30" rx="8"/><text class="bk" x="8" y="19">TT3</text><text class="bv" x="70" y="20" text-anchor="end" id="sTT3">38.8</text></g>
+
+          <!-- tanque de balance -->
+          <rect class="equip" x="50" y="340" width="90" height="130" rx="12"/>
+          <rect id="tankFill" x="51" y="400" width="88" height="70" fill="var(--cold)" opacity=".28" clip-path="url(#clipTank)"/>
+          <text class="lbl" x="95" y="364" text-anchor="middle">Tanque</text>
+          <text class="lbl-s" x="95" y="379" text-anchor="middle">de balance</text>
+          <text class="bv num" x="95" y="425" text-anchor="middle" id="tTankLvl" style="font-family:var(--font-data);font-size:15px;fill:var(--ink)">62 %</text>
+          <text class="lbl-s num" x="95" y="444" text-anchor="middle" id="tTankT">6.0 °C</text>
+          <text class="lbl-s" x="140" y="482" text-anchor="middle">Leche cruda</text>
+          <!-- bomba P1 -->
+          <g transform="translate(200,490)">
+            <circle class="equip" r="16"/>
+            <g class="impeller" id="impP1"><path d="M0,-9 L3.4,0 L-3.4,0 Z M8,4.5 L0,2.3 L2.3,-2.3 Z M-8,4.5 L-2.3,-2.3 L0,2.3 Z" fill="var(--muted)"/></g>
+          </g>
+          <text class="lbl-s" x="200" y="522" text-anchor="middle">P1</text>
+          <rect x="262" y="482" width="16" height="16" rx="3" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.3"/>
+          <text class="lbl-s" x="270" y="522" text-anchor="middle">FT</text>
+          <text class="lbl-s num" x="270" y="537" text-anchor="middle" id="tFT">5 850 L/h</text>
+
+          <!-- calentado y retención -->
+          <circle class="sensor" cx="616" cy="225" r="4"/>
+          <line class="lead" x1="619" y1="229" x2="630" y2="240"/>
+          <g class="badge" id="bdTT1" transform="translate(624,240)"><rect width="78" height="30" rx="8"/><text class="bk" x="8" y="19">TT1</text><text class="bv" x="70" y="20" text-anchor="end" id="sTT1">73.5</text></g>
+          <text class="lbl" x="745" y="64" text-anchor="middle">Tubo de retención</text>
+          <text class="lbl-s num" x="745" y="80" text-anchor="middle" id="tHold">15.4 s · mín. 15 s</text>
+          <circle class="sensor" cx="885" cy="90" r="4"/>
+          <g class="badge" id="bdTT4" transform="translate(846,26)"><rect width="78" height="30" rx="8"/><text class="bk" x="8" y="19">TT4</text><text class="bv" x="70" y="20" text-anchor="end" id="sTT4">72.3</text></g>
+          <!-- válvula de desvío -->
+          <g id="v1g" transform="translate(915,90)">
+            <circle r="11" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.5"/>
+            <path id="v1fwd" d="M0,0 L0,10" stroke="var(--good)" stroke-width="3.5" stroke-linecap="round"/>
+            <path id="v1div" d="M0,0 L10,0" stroke="var(--pipe)" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M-10,0 L0,0" stroke="var(--muted)" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+          <text class="lbl" x="944" y="76" text-anchor="middle">V1</text>
+          <text class="lbl-s halo" x="905" y="222" text-anchor="end">Avance</text>
+          <text class="lbl-s halo" x="520" y="538" text-anchor="middle">Retorno por desvío al tanque</text>
+
+          <!-- salida y tina -->
+          <circle class="sensor" cx="642" cy="395" r="4"/>
+          <g class="badge" id="bdTT2" transform="translate(604,353)"><rect width="78" height="30" rx="8"/><text class="bk" x="8" y="19">TT2</text><text class="bv" x="70" y="20" text-anchor="end" id="sTT2">37.0</text></g>
+          <path d="M700,345 V420 Q700,445 725,445 H825 Q850,445 850,420 V345" fill="var(--surface)" stroke="var(--faint)" stroke-width="1.5"/>
+          <rect id="vatFill" x="701" y="420" width="148" height="25" fill="var(--warm)" opacity=".3" clip-path="url(#clipVat)"/>
+          <text class="lbl" x="775" y="370" text-anchor="middle">Tina quesera</text>
+          <text class="lbl-s num" x="775" y="386" text-anchor="middle" id="tVat">1 200 L</text>
+
+          <!-- agua de enfriamiento -->
+          <g class="valve" transform="translate(655,482)">
+            <path d="M-11,-8 L0,0 L-11,8 Z M11,-8 L0,0 L11,8 Z" fill="var(--surface)"/>
+            <path d="M0,0 V-14 M-6,-14 H6" fill="none"/>
+          </g>
+          <text class="lbl-s" x="655" y="507" text-anchor="middle">VM2</text>
+          <text class="lbl-s num" x="655" y="522" text-anchor="middle" id="tVM2">5 %</text>
+          <text class="lbl-s" x="776" y="486">Agua de enfriamiento</text>
+          <text class="lbl-s" x="430" y="489" text-anchor="middle">Retorno</text>
+        </svg>
+      </div>
+      <p class="hint">Simulación educativa con un modelo térmico simplificado. Los valores no sustituyen los registros del equipo real.</p>
+    </section>
+
+    <aside class="side">
+      <section class="card panel" aria-labelledby="hSp">
+        <h2 id="hSp">Consignas</h2>
+        <div class="sp-row">
+          <div class="sp-top">
+            <label for="inPast">Pasteurización<span class="tag">TT1, salida de calentamiento</span></label>
+            <div class="stepper"><button data-for="inPast" data-d="-0.1" aria-label="Bajar 0.1 °C">−</button><output class="num" id="oPast">73.5 <small>°C</small></output><button data-for="inPast" data-d="0.1" aria-label="Subir 0.1 °C">+</button></div>
+          </div>
+          <input type="range" id="inPast" min="66" max="80" step="0.1" value="73.5">
+          <div class="sp-note" id="nPast"><span class="dot"></span><span>Arriba del mínimo legal en retención (72.0 °C)</span></div>
+        </div>
+        <div class="sp-row">
+          <div class="sp-top">
+            <label for="inOut">Salida a tina<span class="tag">TT2, después de enfriamiento</span></label>
+            <div class="stepper"><button data-for="inOut" data-d="-0.5" aria-label="Bajar 0.5 °C">−</button><output class="num" id="oOut">37.0 <small>°C</small></output><button data-for="inOut" data-d="0.5" aria-label="Subir 0.5 °C">+</button></div>
+          </div>
+          <input type="range" id="inOut" min="28" max="45" step="0.5" value="37">
+          <div class="sp-note" id="nOut"><span class="dot"></span><span>Temperatura de cuajado</span></div>
+        </div>
+        <div class="sp-row">
+          <div class="sp-top">
+            <label for="inFlow">Flujo de producto<span class="tag">FT, bomba P1</span></label>
+            <div class="stepper"><button data-for="inFlow" data-d="-50" aria-label="Bajar 50 L/h">−</button><output class="num" id="oFlow">5 850 <small>L/h</small></output><button data-for="inFlow" data-d="50" aria-label="Subir 50 L/h">+</button></div>
+          </div>
+          <input type="range" id="inFlow" min="3000" max="7000" step="50" value="5850">
+          <div class="sp-note" id="nFlow"><span class="dot"></span><span>Retención 15.4 s (mínimo 15 s)</span></div>
+        </div>
+        <div class="toggle"><span>Desvío manual de V1</span><button class="switch" id="swDiv" role="switch" aria-checked="false" aria-label="Desvío manual de V1"></button></div>
+        <details>
+          <summary>Más ajustes</summary>
+          <div class="inner">
+            <div class="sp-row">
+              <div class="sp-top"><label for="inLimit">Mínimo legal en TT4</label><div class="stepper"><button data-for="inLimit" data-d="-0.1" aria-label="Bajar">−</button><output class="num" id="oLimit">72.0 <small>°C</small></output><button data-for="inLimit" data-d="0.1" aria-label="Subir">+</button></div></div>
+              <input type="range" id="inLimit" min="70" max="75" step="0.1" value="72">
+            </div>
+            <div class="sp-row">
+              <div class="sp-top"><label for="inTin">Leche cruda del silo</label><div class="stepper"><button data-for="inTin" data-d="-0.5" aria-label="Bajar">−</button><output class="num" id="oTin">6.0 <small>°C</small></output><button data-for="inTin" data-d="0.5" aria-label="Subir">+</button></div></div>
+              <input type="range" id="inTin" min="2" max="12" step="0.5" value="6">
+            </div>
+            <div class="sp-row">
+              <div class="sp-top"><label for="inTw">Agua de enfriamiento</label><div class="stepper"><button data-for="inTw" data-d="-0.5" aria-label="Bajar">−</button><output class="num" id="oTw">18.0 <small>°C</small></output><button data-for="inTw" data-d="0.5" aria-label="Subir">+</button></div></div>
+              <input type="range" id="inTw" min="8" max="30" step="0.5" value="18">
+            </div>
+            <button class="btn" id="resetBtn" type="button"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 7a4.5 4.5 0 1 0 1.4-3.3"/><path d="M2.3 1.8v2.6h2.6"/></svg>Volver a condiciones iniciales</button>
+          </div>
+        </details>
+      </section>
+
+      <section class="card panel" aria-labelledby="hSt">
+        <h2 id="hSt">Estado del equipo</h2>
+        <div class="v1" id="v1card">
+          <div class="ico" id="v1ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 8 14.5 16 6"/></svg></div>
+          <div><b id="v1t">V1 en avance a tina</b><span id="v1s">Leche pasteurizada hacia regeneración y enfriamiento</span></div>
+        </div>
+        <div class="kv">
+          <div><span class="k">Tiempo de retención</span><span class="v num" id="kHold">15.4 s</span></div>
+          <div><span class="k">TT3 · Sale de regeneración</span><span class="v num" id="kTT3">38.8 °C</span></div>
+          <div><span class="k">Vapor SV</span><span class="v num" id="kSV">80 %</span><span class="meter"><i id="mSV" style="background:var(--steam)"></i></span></div>
+          <div><span class="k">Agua fría VM2</span><span class="v num" id="kVM2">5 %</span><span class="meter"><i id="mVM2" style="background:var(--cold)"></i></span></div>
+          <div><span class="k">Tanque de balance</span><span class="v num" id="kTank">62 %</span><span class="s num" id="kTankT">a 6.0 °C</span></div>
+          <div><span class="k">Enviado a tina</span><span class="v num" id="kVat">1 200 L</span><span class="s">este lote</span></div>
+        </div>
+      </section>
+    </aside>
+
+    <section class="card trend" aria-labelledby="hTr">
+      <div class="thead">
+        <div><h2 id="hTr" style="font-size:18px;font-weight:600">Tendencia</h2><span class="eyebrow">Últimos 4 minutos de proceso</span></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="chart"><canvas id="cv" aria-label="Gráfica de temperaturas TT1, TT4, TT2 y TT5 en el tiempo" role="img"></canvas></div>
+    </section>
+
+    <section class="card log" aria-labelledby="hEv">
+      <div class="thead"><h2 id="hEv" style="font-size:18px;font-weight:600">Eventos</h2><span class="eyebrow" id="evCount">Hoy</span></div>
+      <ul class="events" id="events"></ul>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var NOM=5850;
+var P={spPast:73.5, spOut:37.0, flow:5850, tin:6, tw:18, limit:72.0, holdMin:15, tubeL:25, forceDiv:false};
+var S;
+var CLOCK0=9*3600+50*60+33;
+
+function fresh(){
+  return {t:0,running:true,phase:'Producción',v1:'fwd',T5:74.8,T1:73.5,T3:38.8,T4:72.3,Tar:39.5,T2:37,Ttank:6,
+    u:80,v:5,Isv:80,Icw:5,buf:[],stab:0,ok:0,tank:62,vat:0,hist:[],lastHist:-1,warnOut:false,events:[]};
+}
+function T1at(t){var b=S.buf; if(!b.length) return S.T1; if(t<=b[0][0]) return b[0][1];
+  for(var i=b.length-1;i>0;i--){ if(b[i-1][0]<=t){ var t0=b[i-1][0],v0=b[i-1][1],t1=b[i][0],v1=b[i][1]; return v0+(v1-v0)*(t-t0)/Math.max(t1-t0,1e-9);} } return b[0][1]; }
+function holdTime(){ return S.running&&P.flow>0 ? P.tubeL/(P.flow/3600) : Infinity; }
+function ev(msg,kind){ S.events.unshift({t:S.t,msg:msg,kind:kind||'info'}); if(S.events.length>40) S.events.pop(); evDirty=true; }
+
+function step(dt){
+  S.t+=dt;
+  var Q=S.running?P.flow:0, f=Q/NOM, fwd=S.v1==='fwd';
+  if(S.running){
+    var e=P.spPast-S.T1, I=S.Isv+0.9*e*dt, u=9*e+I;
+    if(u>100){u=100; if(e>0)I=S.Isv;} if(u<0){u=0; if(e<0)I=S.Isv;}
+    S.Isv=I; S.u=u;
+    if(fwd){
+      var ec=S.T2-P.spOut, J=S.Icw+0.5*ec*dt, v=7*ec+J;
+      if(v>100){v=100; if(ec>0)J=S.Icw;} if(v<0){v=0; if(ec<0)J=S.Icw;}
+      S.Icw=J; S.v=v;
+    }
+  } else { S.u+=(0-S.u)*dt/2; S.v+=(0-S.v)*dt/2; }
+  var T5ss=20+0.8*S.u-0.25*f*Math.max(S.T5-S.T3,0);
+  S.T5+=(T5ss-S.T5)*dt/8;
+  if(f>0){ var eh=1-Math.exp(-3.32*Math.pow(f,-0.6)); var T1ss=S.T3+eh*(S.T5-S.T3); S.T1+=(T1ss-S.T1)*dt/3; }
+  else S.T1+=(S.T5-S.T1)*dt/25;
+  S.buf.push([S.t,S.T1]); while(S.buf.length && S.buf[0][0]<S.t-90) S.buf.shift();
+  var hold=holdTime();
+  if(f>0){ var loss=Math.min(3,1.2*Math.pow(f,-0.5)); var T4ss=T1at(S.t-hold)-loss; S.T4+=(T4ss-S.T4)*dt/1.5; }
+  else S.T4+=(22-S.T4)*dt/90;
+  var nr=0.98*Math.pow(Math.max(f,0.05),-0.6), eta=nr/(1+nr);
+  if(f>0){
+    var T3ss=fwd? S.Ttank+eta*(S.T4-S.Ttank) : S.Ttank;
+    S.T3+=(T3ss-S.T3)*dt/4;
+    if(fwd){ var Tarss=S.T4-eta*(S.T4-S.Ttank); S.Tar+=(Tarss-S.Tar)*dt/4;
+      var ecf=1-Math.exp(-2.4*(S.v/100)*Math.pow(f,-0.4)); var T2ss=S.Tar-ecf*(S.Tar-P.tw); S.T2+=(T2ss-S.T2)*dt/4;
+      S.vat+=Q/3600*dt;
+    } else { S.Tar+=(24-S.Tar)*dt/60; S.T2+=(24-S.T2)*dt/60; }
+    var Qs=Q/3600, mixT=fwd? P.tin : S.T4; S.Ttank+=(mixT-S.Ttank)*Qs*dt/250;
+    S.tank+=((fwd?62:74)-S.tank)*dt/40;
+  } else { S.T3+=(22-S.T3)*dt/120; S.Tar+=(22-S.Tar)*dt/120; S.T2+=(22-S.T2)*dt/120; }
+  // fases y válvula de desvío
+  var okTemp=S.T4>=P.limit, okHold=hold>=P.holdMin, okc=S.running&&okTemp&&okHold&&!P.forceDiv;
+  if(!S.running){ if(S.phase!=='Detenido'){S.phase='Detenido'; ev('Equipo detenido. V1 en desvío','warn');} S.v1='div'; }
+  else if(S.phase==='Detenido'){ S.phase='Preparación'; S.v1='div'; ev('Arranque: preparación y calentamiento en recirculación'); }
+  else if(S.phase==='Preparación'){ S.v1='div'; if(okc){S.phase='Estabilización'; S.stab=0; ev('Estabilización: TT4 '+S.T4.toFixed(1)+' °C sobre el mínimo legal');} }
+  else if(S.phase==='Estabilización'){ S.v1='div'; if(!okc){S.phase='Preparación';} else { S.stab+=dt; if(S.stab>=20){S.phase='Producción'; S.v1='fwd'; ev('Producción: V1 abre el avance a tina','good');} } }
+  else if(S.phase==='Producción'){
+    if(!okc){ S.phase='Desvío'; S.v1='div'; S.ok=0;
+      if(P.forceDiv) ev('Desvío manual de V1 activado','crit');
+      else if(!okTemp) ev('Desvío: TT4 '+S.T4.toFixed(1)+' °C bajo el mínimo legal de '+P.limit.toFixed(1)+' °C','crit');
+      else ev('Desvío: retención de '+hold.toFixed(1)+' s, menor a '+P.holdMin+' s','crit');
+    } }
+  else if(S.phase==='Desvío'){ S.v1='div'; if(okc){ S.ok+=dt; if(S.ok>=10){ S.phase='Producción'; S.v1='fwd'; ev('Regresa a producción: TT4 '+S.T4.toFixed(1)+' °C','good'); } } else S.ok=0; }
+  // aviso de salida a tina
+  if(S.v1==='fwd' && S.v<0.5 && S.T2<P.spOut-0.6){ S.wt=(S.wt||0)+dt; if(!S.warnOut && S.wt>30){ S.warnOut=true; ev('La salida a tina no alcanza '+P.spOut.toFixed(1)+' °C: la leche sale de regeneración a '+S.Tar.toFixed(1)+' °C','warn'); } }
+  else { S.wt=0; if(Math.abs(S.T2-P.spOut)<0.3) S.warnOut=false; }
+  // historial cada segundo
+  var sec=Math.floor(S.t);
+  if(sec!==S.lastHist){ S.lastHist=sec; S.hist.push([S.t,S.T1,S.T4,S.T2,S.T5,P.spPast,P.limit]); while(S.hist.length && S.hist[0][0]<S.t-240) S.hist.shift(); }
+}
+
+function init(){
+  S=fresh();
+  for(var i=0;i<6000;i++) step(0.1);
+  S.vat=1180; S.events=[];
+  ev('Producción en curso, V1 en avance a tina','good');
+}
+
+// ---------- utilidades de color ----------
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function hex2rgb(h){h=h.replace('#',''); if(h.length===3)h=h.split('').map(function(c){return c+c}).join(''); var n=parseInt(h,16); return [n>>16&255,n>>8&255,n&255]}
+var PAL={};
+function readPal(){ ['--cold','--warm','--hot','--steam','--pipe','--ink','--muted','--faint','--line','--surface','--crit','--good','--accent'].forEach(function(k){PAL[k]=cssv(k)});
+  $('g0').setAttribute('stop-color',PAL['--cold']); $('g1').setAttribute('stop-color',PAL['--warm']); $('g2').setAttribute('stop-color',PAL['--hot']); }
+function mix(a,b,t){var A=hex2rgb(a),B=hex2rgb(b);return 'rgb('+A.map(function(x,i){return Math.round(x+(B[i]-x)*t)}).join(',')+')'}
+function tcol(T){ var t=Math.max(0,Math.min(1,(T-5)/70)); return t<.5? mix(PAL['--cold'],PAL['--warm'],t/.5) : mix(PAL['--warm'],PAL['--hot'],(t-.5)/.5); }
+
+// ---------- placas, flujos y flechas ----------
+(function(){
+  var g=$('plates'), s='';
+  for(var x=442;x<=578;x+=8) s+='<line class="plate" x1="'+x+'" y1="200" x2="'+x+'" y2="420"/>';
+  g.innerHTML=s;
+  var fl=$('flows'), ar=$('arrows'), ns='http://www.w3.org/2000/svg';
+  document.querySelectorAll('#pipes .pipe').forEach(function(p){
+    var o=document.createElementNS(ns,'path'); o.setAttribute('d',p.getAttribute('d')); o.setAttribute('class','flow'); o.id=p.id.replace('p-','f-'); fl.appendChild(o);
+    var L=p.getTotalLength(), n=Math.max(1,Math.floor(L/150));
+    for(var i=0;i<n;i++){
+      var d=L*(i+.5)/n, a=p.getPointAtLength(Math.max(0,d-2)), b=p.getPointAtLength(Math.min(L,d+2));
+      var ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+      var c=document.createElementNS(ns,'path'); c.setAttribute('d','M-3,-3 L2,0 L-3,3'); c.setAttribute('fill','none'); c.setAttribute('stroke','var(--surface)'); c.setAttribute('stroke-width','1.6'); c.setAttribute('stroke-linecap','round'); c.setAttribute('stroke-linejoin','round');
+      c.setAttribute('transform','translate('+((a.x+b.x)/2).toFixed(1)+','+((a.y+b.y)/2).toFixed(1)+') rotate('+ang.toFixed(1)+')'); c.setAttribute('data-for',p.id); ar.appendChild(c);
+    }
+  });
+})();
+
+function setPipe(id,active,color){
+  var p=$('p-'+id), f=$('f-'+id);
+  p.classList.toggle('idle',!active); f.classList.toggle('idle',!active);
+  if(color) p.style.stroke=color;
+  document.querySelectorAll('[data-for="p-'+id+'"]').forEach(function(a){a.style.opacity=active?.9:0});
+}
+
+// ---------- formato ----------
+function f1(x){return (Math.round(x*10)/10).toFixed(1)}
+function thou(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+function clockStr(t){var s=Math.floor(CLOCK0+t)%86400,h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60; return [h,m,x].map(function(v){return (v<10?'0':'')+v}).join(':')}
+var noise=0;
+
+// ---------- render ----------
+function render(){
+  var run=S.running, fwd=S.v1==='fwd', hold=holdTime();
+  var n=function(x){return x+(Math.sin(S.t*1.7+x)*0.03)};
+  $('clock').textContent=clockStr(S.t);
+  // lecturas
+  $('rTT1').textContent=f1(n(S.T1)); $('rTT4').textContent=f1(n(S.T4)); $('rTT2').textContent=f1(n(S.T2)); $('rTT5').textContent=f1(n(S.T5));
+  $('rTT1sp').textContent='Consigna '+f1(P.spPast)+' °C'; $('rTT4sp').textContent='Mínimo legal '+f1(P.limit)+' °C';
+  $('rTT2sp').textContent='Consigna '+f1(P.spOut)+' °C'; $('rTT5sp').textContent='TT5 − TT1 = '+f1(S.T5-S.T1)+' °C';
+  var bar=function(id,T){var e=$(id); e.style.width=Math.max(2,Math.min(100,(T-5)/80*100))+'%'; e.style.background=tcol(T)};
+  bar('bTT1',S.T1); bar('bTT4',S.T4); bar('bTT2',S.T2); bar('bTT5',S.T5);
+  $('sTT1').textContent=f1(n(S.T1)); $('sTT4').textContent=f1(n(S.T4)); $('sTT2').textContent=f1(n(S.T2)); $('sTT5').textContent=f1(n(S.T5)); $('sTT3').textContent=f1(n(S.T3));
+  $('bdTT4').classList.toggle('alert', run && S.T4<P.limit);
+  // tuberías
+  setPipe('steam',run&&S.u>1,PAL['--steam']);
+  setPipe('hws',run,tcol(S.T5)); setPipe('hwr',run,tcol(S.T5-3));
+  setPipe('raw',run,tcol(S.Ttank));
+  setPipe('heat',run,tcol((S.T1+S.T4)/2));
+  setPipe('fwd',run&&fwd,tcol(S.T4)); setPipe('div',run&&!fwd,tcol(S.T4));
+  setPipe('out',run&&fwd,tcol(S.T2));
+  setPipe('cwi',run&&S.v>1,tcol(P.tw)); setPipe('cwo',run&&S.v>1,tcol(P.tw+6));
+  $('impP1').classList.toggle('idle',!run); $('impPHW').classList.toggle('idle',!run);
+  $('v1fwd').setAttribute('stroke',fwd?PAL['--good']:PAL['--pipe']); $('v1div').setAttribute('stroke',fwd?PAL['--pipe']:PAL['--crit']);
+  $('tSV').textContent=Math.round(S.u)+' %'; $('tVM2').textContent=Math.round(S.v)+' %';
+  $('tFT').textContent=(run?thou(P.flow):'0')+' L/h';
+  $('tHold').textContent=(isFinite(hold)? f1(hold)+' s':'— s')+' · mín. '+P.holdMin+' s';
+  var lvl=S.tank/100; $('tankFill').setAttribute('y',(341+128*(1-lvl)).toFixed(1)); $('tankFill').setAttribute('height',(128*lvl).toFixed(1)); $('tankFill').style.fill=tcol(S.Ttank);
+  $('tTankLvl').textContent=Math.round(S.tank)+' %'; $('tTankT').textContent=f1(S.Ttank)+' °C';
+  var vl=Math.min(.9,.1+S.vat/9000); $('vatFill').setAttribute('y',(444-98*vl).toFixed(1)); $('vatFill').setAttribute('height',(98*vl).toFixed(1));
+  $('tVat').textContent=thou(S.vat)+' L';
+  // fases
+  document.querySelectorAll('#phases .ph').forEach(function(e){var p=e.getAttribute('data-ph'); e.classList.toggle('on',p===S.phase && p!=='Desvío' && p!=='Detenido');});
+  $('phDiv').hidden=S.phase!=='Desvío'; $('phDiv').classList.toggle('alarm',S.phase==='Desvío');
+  $('phStop').hidden=S.phase!=='Detenido';
+  // banner
+  var bn=$('banner');
+  if(run && S.phase==='Desvío'){
+    bn.hidden=false;
+    var why= P.forceDiv? 'Desvío manual activado desde el panel.' : (S.T4<P.limit? 'TT4 está en '+f1(S.T4)+' °C, bajo el mínimo legal de '+f1(P.limit)+' °C. La leche regresa al tanque de balance.' : 'La retención es de '+f1(hold)+' s, menor a '+P.holdMin+' s. Baja el flujo para recuperar el tiempo.');
+    if(!P.forceDiv && S.T4>=P.limit && hold>=P.holdMin) why='Condiciones recuperadas; V1 vuelve al avance en '+Math.max(0,Math.ceil(10-S.ok))+' s.';
+    $('bannerTxt').innerHTML='<b>Desvío activo.</b> '+why;
+  } else if(run && (S.phase==='Preparación'||S.phase==='Estabilización')){
+    bn.hidden=false; bn.style.background='var(--warn-soft)';
+    $('bannerTxt').innerHTML= S.phase==='Preparación'? '<b style="color:var(--warn)">Preparación.</b> Calentando en recirculación hasta que TT4 llegue a '+f1(P.limit)+' °C.' : '<b style="color:var(--warn)">Estabilización.</b> TT4 estable; V1 abre el avance en '+Math.max(0,Math.ceil(20-S.stab))+' s.';
+  } else bn.hidden=true;
+  if(S.phase==='Desvío') bn.style.background='var(--crit-soft)';
+  // estado
+  var c=$('v1card'); c.className='v1'+(!run?' idle':(fwd?'':' div'));
+  $('v1t').textContent=!run?'Equipo detenido':(fwd?'V1 en avance a tina':'V1 en desvío al tanque');
+  $('v1s').textContent=!run?'Bombas apagadas y vapor cerrado':(fwd?'Leche pasteurizada hacia regeneración y enfriamiento':'La leche vuelve al tanque de balance');
+  $('v1ico').innerHTML=fwd&&run?'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 8 14.5 16 6"/></svg>':'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6H7a3.5 3.5 0 0 0 0 7h8"/><path d="M12 10l3 3-3 3"/></svg>';
+  $('kHold').textContent=isFinite(hold)? f1(hold)+' s':'—'; $('kHold').style.color= isFinite(hold)&&hold<P.holdMin? 'var(--crit)':'';
+  $('kTT3').textContent=f1(S.T3)+' °C';
+  $('kSV').textContent=Math.round(S.u)+' %'; $('mSV').style.width=S.u+'%';
+  $('kVM2').textContent=Math.round(S.v)+' %'; $('mVM2').style.width=S.v+'%';
+  $('kTank').textContent=Math.round(S.tank)+' %'; $('kTankT').textContent='a '+f1(S.Ttank)+' °C';
+  $('kVat').textContent=thou(S.vat)+' L';
+  // notas de consignas
+  var np=$('nPast'), okp=P.spPast-1.2>=P.limit;
+  np.classList.toggle('bad',!okp); np.lastElementChild.textContent= okp? 'TT4 quedará arriba del mínimo legal ('+f1(P.limit)+' °C)' : 'Con esta consigna TT4 quedará bajo '+f1(P.limit)+' °C y V1 desviará';
+  var nf=$('nFlow'), hh=P.tubeL/(P.flow/3600), okh=hh>=P.holdMin;
+  nf.classList.toggle('bad',!okh); nf.lastElementChild.textContent='Retención '+f1(hh)+' s (mínimo '+P.holdMin+' s)'+(okh?'':' · V1 desviará');
+  var no=$('nOut'), reach=S.Tar>=P.spOut-0.3||!fwd;
+  no.classList.toggle('bad',!reach); no.lastElementChild.textContent= reach? 'Temperatura de cuajado en la tina' : 'Sale de regeneración a '+f1(S.Tar)+' °C: no alcanza la consigna';
+  if(evDirty) renderEvents();
+  drawChart();
+}
+
+// ---------- eventos ----------
+var evDirty=true;
+function renderEvents(){
+  evDirty=false;
+  $('events').innerHTML=S.events.slice(0,12).map(function(e){return '<li><time class="num">'+clockStr(e.t)+'</time><span class="m '+e.kind+'"><i></i><span>'+e.msg+'</span></span></li>'}).join('');
+  $('evCount').textContent=S.events.length+(S.events.length===1?' evento':' eventos');
+}
+
+// ---------- gráfica ----------
+var SER=[{k:1,n:'TT1',c:'--hot',on:true},{k:2,n:'TT4',c:'--accent',on:true},{k:3,n:'TT2',c:'--warm',on:true},{k:4,n:'TT5',c:'--steam',on:true}];
+(function(){var lg=$('legend'); SER.forEach(function(s,i){var b=document.createElement('button'); b.type='button'; b.id='lg'+s.n; b.setAttribute('aria-pressed','true'); b.innerHTML='<i style="background:var('+s.c+')"></i>'+s.n; b.onclick=function(){s.on=!s.on; b.setAttribute('aria-pressed',s.on); drawChart();}; lg.appendChild(b);});})();
+var cv=$('cv'), ctx=cv.getContext('2d');
+function drawChart(){
+  var r=cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1, W=Math.max(10,r.width), H=Math.max(10,r.height);
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  var L=40,R=W-82,T=10,B=H-26, lo=20, hi=90;
+  var y=function(v){return B-(v-lo)/(hi-lo)*(B-T)}, now=S.t, x=function(t){return L+(1-(now-t)/240)*(R-L)};
+  ctx.font='12px "IBM Plex Mono", ui-monospace, monospace'; ctx.textBaseline='middle';
+  for(var v=lo; v<=hi; v+=10){ ctx.strokeStyle=PAL['--line']; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L,y(v)+.5); ctx.lineTo(R,y(v)+.5); ctx.stroke(); ctx.fillStyle=PAL['--faint']; ctx.textAlign='right'; ctx.fillText(v+'°',L-8,y(v)); }
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  for(var m=0;m<=4;m++){ var tx=L+(R-L)*(1-m/4); ctx.fillStyle=PAL['--faint']; ctx.fillText(m===0?'ahora':'−'+m+' min',tx,B+8); }
+  var h=S.hist; if(h.length<2) return;
+  // límite y consigna
+  var dash=function(col,idx,label){ ctx.setLineDash([5,5]); ctx.strokeStyle=col; ctx.lineWidth=1.2; ctx.beginPath(); h.forEach(function(p,i){var X=x(p[0]),Y=y(p[idx]); i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}); ctx.stroke(); ctx.setLineDash([]); };
+  dash(PAL['--crit'],6);
+  ctx.save(); ctx.beginPath(); ctx.rect(L,T,R-L,B-T); ctx.clip();
+  SER.forEach(function(s){ if(!s.on) return; var col=cssv(s.c); ctx.strokeStyle=col; ctx.lineWidth=2; ctx.lineJoin='round'; ctx.beginPath(); h.forEach(function(p,i){var X=x(p[0]),Y=y(p[s.k]); i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}); ctx.stroke(); });
+  ctx.restore();
+  // etiquetas finales
+  var last=h[h.length-1], tags=[];
+  SER.forEach(function(s){ if(s.on) tags.push({y:y(last[s.k]),txt:s.n+' '+f1(last[s.k]),c:cssv(s.c)}); });
+  tags.push({y:y(last[6]),txt:'mín '+f1(last[6]),c:PAL['--crit']});
+  tags.sort(function(a,b){return a.y-b.y}); for(var i=1;i<tags.length;i++) if(tags[i].y-tags[i-1].y<14) tags[i].y=tags[i-1].y+14;
+  ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.font='11px "IBM Plex Mono", ui-monospace, monospace';
+  tags.forEach(function(g){ ctx.fillStyle=g.c; ctx.beginPath(); ctx.arc(R+5,g.y,2.5,0,7); ctx.fill(); ctx.fillText(g.txt.replace(/^(\S+) /,'$1 '),R+10,g.y); });
+  SER.forEach(function(s){ if(!s.on) return; ctx.fillStyle=cssv(s.c); ctx.beginPath(); ctx.arc(x(last[0]),y(last[s.k]),3.2,0,7); ctx.fill(); });
+}
+
+// ---------- controles ----------
+var inputs={inPast:['spPast',1,'°C','Consigna de pasteurización'],inOut:['spOut',1,'°C','Consigna de salida a tina'],inFlow:['flow',0,'L/h','Flujo de producto'],inLimit:['limit',1,'°C','Mínimo legal en TT4'],inTin:['tin',1,'°C','Temperatura de leche cruda'],inTw:['tw',1,'°C','Temperatura de agua de enfriamiento']};
+var outIds={inPast:'oPast',inOut:'oOut',inFlow:'oFlow',inLimit:'oLimit',inTin:'oTin',inTw:'oTw'};
+var logTimers={};
+function fillRange(el){ el.style.setProperty('--p', ((el.value-el.min)/(el.max-el.min)*100)+'%'); }
+Object.keys(outIds).forEach(function(id){ fillRange($(id)); });
+function applyInput(id,val){
+  var cfg=inputs[id], el=$(id); val=Math.max(+el.min,Math.min(+el.max,val)); val=Math.round(val/ +el.step)* +el.step;
+  el.value=val; P[cfg[0]]=+val; fillRange(el);
+  $(outIds[id]).innerHTML=(cfg[1]?(+val).toFixed(1):thou(val))+' <small>'+cfg[2]+'</small>';
+  clearTimeout(logTimers[id]); logTimers[id]=setTimeout(function(){ ev(cfg[3]+': '+(cfg[1]?(+val).toFixed(1):thou(val))+' '+cfg[2]); },700);
+}
+Object.keys(inputs).forEach(function(id){ $(id).addEventListener('input',function(e){applyInput(id,+e.target.value)}); });
+document.querySelectorAll('.stepper button').forEach(function(b){ b.addEventListener('click',function(){ var id=b.getAttribute('data-for'); applyInput(id,+$(id).value + +b.getAttribute('data-d')); }); });
+$('swDiv').addEventListener('click',function(){ P.forceDiv=!P.forceDiv; this.setAttribute('aria-checked',P.forceDiv); if(!P.forceDiv) ev('Desvío manual desactivado'); });
+var speed=1;
+document.querySelectorAll('.seg button').forEach(function(b){ b.addEventListener('click',function(){ speed=+b.getAttribute('data-speed'); document.querySelectorAll('.seg button').forEach(function(o){o.setAttribute('aria-pressed',o===b)}); }); });
+function syncRun(){ var b=$('runBtn'); b.classList.toggle('stop',S.running); b.querySelector('span').textContent=S.running?'Detener':'Arrancar';
+  b.querySelector('svg').innerHTML=S.running?'<rect x="2" y="2" width="10" height="10" rx="2" fill="currentColor"/>':'<path d="M3 2 12 7 3 12z" fill="currentColor"/>'; }
+$('runBtn').addEventListener('click',function(){ S.running=!S.running; if(S.running){ S.Isv=Math.max(S.Isv,40);} syncRun(); });
+$('resetBtn').addEventListener('click',function(){
+  P.spPast=73.5;P.spOut=37;P.flow=5850;P.tin=6;P.tw=18;P.limit=72;P.forceDiv=false; $('swDiv').setAttribute('aria-checked','false');
+  Object.keys(inputs).forEach(function(id){ var v=P[inputs[id][0]]; $(id).value=v; fillRange($(id)); $(outIds[id]).innerHTML=(inputs[id][1]?(+v).toFixed(1):thou(v))+' <small>'+inputs[id][2]+'</small>'; clearTimeout(logTimers[id]); });
+  init(); syncRun(); render();
+});
+
+// ---------- tema ----------
+readPal();
+try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){readPal();render()}); }catch(e){}
+new MutationObserver(function(){readPal();render()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+// ---------- bucle ----------
+init(); syncRun(); render();
+var acc=0, last=performance.now(), lastR=0;
+function loop(now){
+  var dt=Math.min(.25,(now-last)/1000); last=now; acc+=dt*speed;
+  var n=0; while(acc>=0.1 && n<400){ step(0.1); acc-=0.1; n++; }
+  if(now-lastR>120){ render(); lastR=now; }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+window.addEventListener('resize',function(){drawChart()});
+})();
+</script>
+
+
+</body>
+</html>

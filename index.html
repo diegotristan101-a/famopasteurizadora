@@ -31,6 +31,7 @@
   <div class="wrap hero-head">
     <h1>La pasteurizadora de FAMO, vista por dentro</h1>
     <p class="lead">Cinco estudiantes de Ingeniería Electromecánica diseñaron un programa de mantenimiento para FAMO Alimentos. Para lograrlo midieron diez equipos de la planta y estudiaron a fondo el que no puede fallar.</p>
+    <p class="autores">Gustavo Ezequiel Tavares Sánchez, Joel Alberto Guzmán Pastor, Miguel Ángel Eduardo Chávez Villarreal, Eduardo Gabriel Rizo Gutiérrez y Miguel Ángel Arriaga Lara</p>
   </div>
   <div class="wrap">
     <div class="visor" id="visor">
@@ -136,7 +137,14 @@
 <section id="calculos" class="sec">
   <div class="wrap">
     <h2>Cuánto calor se mueve y cuánto se recupera</h2>
-    <p class="intro">Con el flujo y las temperaturas del simulador, el equipo calculó el flujo másico, el calor que recibe la leche y la potencia que se recupera en regeneración. Mueve los controles para ver cómo cambian los resultados con las mismas ecuaciones.</p>
+    <p class="intro">La empresa facilitó al equipo un simulador de su pasteurizadora HTST. De ahí salen el flujo y las temperaturas con los que se hicieron los cálculos.</p>
+    <h3>El simulador, funcionando</h3>
+    <p class="lectura">Mueve las consignas de pasteurización, salida a tina o flujo y observa cómo responden las temperaturas, el tiempo de retención y la válvula de desvío.</p>
+    <div class="sim"><iframe id="sim" src="simulador.html" title="Simulador de la pasteurizadora HTST" loading="lazy"></iframe></div>
+    <p class="nota"><a href="simulador.html" target="_blank" rel="noopener">Abrir el simulador en pantalla completa</a>. Es una simulación educativa con un modelo térmico simplificado; no sustituye los registros del equipo real.</p>
+
+    <h3 class="sub">Los cálculos del equipo</h3>
+    <p class="lectura">Con esos datos se calculó el flujo másico, el calor que recibe la leche y la potencia que se recupera en regeneración. Mueve los controles para ver cómo cambian los resultados con las mismas ecuaciones.</p>
     <div class="calc">
       <form class="calc-in" onsubmit="return false">
         <label>Flujo de producto <output><b id="o-q"></b> L/h</output><input id="in-q" type="range" min="3000" max="8000" step="50" value="5850"></label>
@@ -153,10 +161,7 @@
         <div class="split"><div class="split-bar"><i id="split-reg"></i></div><p>De todo el calor que necesita la leche para llegar a pasteurización, la regeneración aporta el <b><i id="r-pct"></i>%</b>. El resto lo pone el agua caliente.</p></div>
       </div>
     </div>
-    <div class="dos figs">
-      <figure class="foto"><img src="assets/img/simulador.webp" alt="Pantalla del simulador de la pasteurizadora HTST con temperaturas y consignas" loading="lazy"><figcaption>Simulador que facilitó la empresa: de aquí salen las temperaturas y el flujo de 5,850 L/h</figcaption></figure>
-      <figure class="foto"><img src="assets/img/flujo.webp" alt="Simulación de flujo turbulento en una sección de tubería" loading="lazy"><figcaption>Simulación ilustrativa del flujo en una sección del tubo de retención (diámetro 13.5 cm, longitud 4.0 m, régimen turbulento)</figcaption></figure>
-    </div>
+    <figure class="foto ancho figs"><img src="assets/img/flujo.webp" alt="Simulación de flujo turbulento en una sección de tubería" loading="lazy"><figcaption>Simulación ilustrativa del flujo en una sección del tubo de retención (diámetro 13.5 cm, longitud 4.0 m, régimen turbulento)</figcaption></figure>
   </div>
 </section>
 
@@ -281,5 +286,9 @@
   </div>
 </footer>
 <script src="assets/app.js" defer></script>
+<script>
+(function(){var f=document.getElementById('sim');if(!f)return;function fit(){try{var d=f.contentDocument;if(d&&d.body)f.style.height=Math.max(520,d.documentElement.scrollHeight)+'px'}catch(e){}}
+f.addEventListener('load',function(){fit();try{new ResizeObserver(fit).observe(f.contentDocument.body)}catch(e){}});addEventListener('resize',fit)})();
+</script>
 </body>
 </html>

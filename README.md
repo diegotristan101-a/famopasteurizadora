@@ -4,6 +4,7 @@ Sitio de presentación del proyecto de asignatura **"Diseño de Programa de Mant
 
 - `index.html` — el proyecto: recorrido 3D de la pasteurizadora HTST, calculadora térmica, los 10 equipos con modelo 3D y ficha técnica, análisis de los 78 folios (Pareto, Weibull, estratificación, dispersión, control, Davies, Ishikawa y ruta crítica) y plan de trabajo.
 - `teoria.html` — el marco teórico completo, ordenado por tema.
+- `simulador.html` — el simulador de la pasteurizadora HTST, que también va incrustado en la sección de cálculos.
 
 ## Verlo en línea (GitHub Pages)
 

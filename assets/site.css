@@ -220,3 +220,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px;margin:0}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media print{.top,.pipebar,.visor,.eq-visor,.tabs{display:none}.an-panel[hidden]{display:block!important}}
+
+.autores{grid-column:1/-1;margin:0;padding-top:14px;border-top:1px solid var(--line);font-size:.95rem;font-weight:560;font-stretch:104%;max-width:none}
+.sim{width:min(1340px,calc(100vw - 2*var(--pad)));position:relative;left:50%;transform:translateX(-50%);border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#f4f6f8;margin-bottom:12px}
+.sim iframe{display:block;width:100%;height:900px;border:0}
