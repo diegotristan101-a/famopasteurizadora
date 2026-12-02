@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAMO y la pasteurizadora · Programa de mantenimiento</title>
+<meta name="description" content="Proyecto de Ingeniería Electromecánica del ITSPR en FAMO Alimentos: programa de mantenimiento, análisis de confiabilidad de 10 equipos y estudio térmico e hidráulico de la pasteurizadora HTST.">
+<meta property="og:title" content="FAMO y la pasteurizadora">
+<meta property="og:description" content="Programa de mantenimiento y análisis de la pasteurizadora HTST de FAMO Alimentos. Modelos 3D, cálculos y gráficas del proyecto.">
+<meta property="og:image" content="assets/img/fabrica.webp">
+<link rel="icon" href="assets/img/logo-famo.webp">
+<link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="pipebar" aria-hidden="true"><i></i></div>
+<a class="skip" href="#proyecto">Saltar al contenido</a>
+
+<header class="top">
+  <a class="brand" href="#inicio"><img src="assets/img/logo-famo.webp" alt="FAMO Alimentos" width="52" height="44"><span>Proyecto P02<small>Ingeniería Electromecánica, ITSPR</small></span></a>
+  <button class="nav-toggle" aria-expanded="false" aria-controls="nav">Menú</button>
+  <nav class="nav" id="nav" aria-label="Secciones">
+    <a href="#inicio">Pasteurizadora</a><a href="#proyecto">Proyecto</a><a href="#empresa">FAMO</a><a href="#calculos">Cálculos</a><a href="#equipos">Equipos</a><a href="#analisis">Análisis</a><a href="#plan">Plan</a>
+    <a class="out" href="teoria.html">Marco teórico</a>
+  </nav>
+</header>
+
+<main>
+<!-- ============ INICIO ============ -->
+<section class="hero" id="inicio">
+  <div class="wrap hero-head">
+    <h1>La pasteurizadora de FAMO, vista por dentro</h1>
+    <p class="lead">Cinco estudiantes de Ingeniería Electromecánica diseñaron un programa de mantenimiento para FAMO Alimentos. Para lograrlo midieron diez equipos de la planta y estudiaron a fondo el que no puede fallar.</p>
+  </div>
+  <div class="wrap">
+    <div class="visor" id="visor">
+      <canvas id="c-past" aria-label="Modelo 3D animado de la pasteurizadora HTST: tanque de balance, intercambiador de placas, tubo de retención, válvula de desvío y tina quesera"></canvas>
+      <img class="fallback" src="assets/img/simulador.webp" alt="Simulador de la pasteurizadora HTST de FAMO">
+      <div class="tags" aria-hidden="true">
+        <div class="tag" data-anchor="balance"><b>Leche cruda</b><span><i class="v">6.0</i> °C</span></div>
+        <div class="tag" data-anchor="tt3"><b>TT3 · Regeneración</b><span><i class="v">38.8</i> °C</span></div>
+        <div class="tag" data-anchor="tt1"><b>TT1 · Calentamiento</b><span><i class="v">73.5</i> °C</span></div>
+        <div class="tag" data-anchor="ret"><b>Retención</b><span><i class="v">15.4</i> s</span></div>
+        <div class="tag" data-anchor="tt4"><b>TT4 · Fin de retención</b><span><i class="v">72.3</i> °C</span></div>
+        <div class="tag" data-anchor="tt5"><b>TT5 · Agua caliente</b><span><i class="v">74.8</i> °C</span></div>
+        <div class="tag" data-anchor="tt2"><b>TT2 · Salida a tina</b><span><i class="v">37.0</i> °C</span></div>
+      </div>
+      <div class="leyenda" aria-hidden="true"><span>5 °C</span><i></i><span>75 °C</span></div>
+    </div>
+    <div class="recorrido">
+      <div class="pasos" id="pasos" role="tablist" aria-label="Recorrido por la pasteurizadora"></div>
+      <div class="paso-panel">
+        <div id="paso-texto" aria-live="polite"></div>
+        <button type="button" class="btn" id="btn-desvio" hidden>Simular una caída de temperatura</button>
+      </div>
+    </div>
+    <p class="fuente">Temperaturas, flujo y tiempo de retención: simulador de la pasteurizadora HTST que la empresa facilitó al equipo. Es un modelo térmico simplificado y no sustituye los registros del equipo real. El modelo 3D es una representación para explicar el proceso.</p>
+  </div>
+</section>
+
+<!-- ============ PROYECTO ============ -->
+<section id="proyecto" class="sec">
+  <div class="wrap">
+    <h2>El proyecto en pocas palabras</h2>
+    <div class="dos">
+      <div>
+        <p class="grande">FAMO mantiene sus equipos con un esquema sobre todo preventivo, pero no tenía con qué medirlo: faltaban indicadores como MTBF y MTTR, un Pareto de fallas y un historial que permitiera decidir dónde intervenir primero.</p>
+        <p>El objetivo fue desarrollar un plan de mantenimiento que permita supervisar, organizar y mejorar las actividades necesarias para conservar la maquinaria en condiciones adecuadas, con especial atención en la pasteurizadora y los sistemas críticos de la planta.</p>
+        <p>El proyecto integra tres materias de quinto semestre: Administración y técnicas de mantenimiento, Mecánica de fluidos y Máquinas térmicas.</p>
+      </div>
+      <dl class="cifras">
+        <div><dt>Equipos con seguimiento</dt><dd>10</dd></div>
+        <div><dt>Folios de mantenimiento analizados</dt><dd>78</dd></div>
+        <div><dt>Horas de mantenimiento registradas</dt><dd>678.75</dd></div>
+        <div><dt>Equipos que concentran el 81.8% de esas horas</dt><dd>4</dd></div>
+      </dl>
+    </div>
+
+    <h3 class="sub">Cómo se trabajó</h3>
+    <ol class="etapas">
+      <li><h4>Conocer el equipo</h4><p>Dos visitas a planta. Se reunió la información técnica y los manuales, se entendió el circuito de pasteurización y se ubicaron los puntos críticos de pérdida de calor y de riesgo.</p></li>
+      <li><h4>Calcular</h4><p>Balance de energía en los intercambiadores de calor y pruebas de ajuste para la respuesta del control y los caudales.</p></li>
+      <li><h4>Validar</h4><p>Se revisaron los cálculos térmicos e hidráulicos del proceso y se analizaron los folios con las herramientas de mantenimiento.</p></li>
+    </ol>
+
+    <div class="plegables">
+      <details><summary>Por qué la pasteurizadora</summary>
+        <ul><li><b>Integra varias áreas de la ingeniería.</b> Trabaja con intercambio de calor, bombeo, tuberías, componentes eléctricos y automatización.</li><li><b>Es crítica.</b> Si falla, se detiene la producción o se pone en riesgo la calidad y la inocuidad del queso.</li><li><b>Conecta con la carrera.</b> Permite aplicar mecánica de fluidos, transferencia de calor, máquinas térmicas y mantenimiento en una situación real.</li></ul></details>
+      <details><summary>Objetivos específicos</summary>
+        <ul><li>Evaluar el estado de los factores de producción para detectar sus necesidades de mantenimiento.</li><li>Establecer las tareas de mantenimiento, su periodicidad y sus responsables.</li><li>Disminuir las fallas imprevistas y procurar que la maquinaria esté disponible cuando se necesite.</li><li>Implementar métodos para prevenir fallas y atenderlas de forma rápida y ordenada.</li><li>Optimizar personal, herramientas, refacciones y materiales para controlar los gastos.</li><li>Verificar inspecciones, limpieza, lubricación, ajustes, calibraciones y reemplazo de componentes.</li><li>Supervisar condiciones inseguras relacionadas con la maquinaria.</li><li>Definir qué hace cada responsable, cómo, con qué frecuencia y en qué condiciones.</li><li>Construir un historial de tareas, fallas, reparaciones, costos y tiempos.</li><li>Calificar indicadores como MTBF, MTTR, porcentaje de preventivo, disponibilidad y costos.</li></ul></details>
+      <details><summary>Alcances y limitaciones</summary>
+        <div class="dos chico"><div><h4>Alcances</h4><ul><li>Desarrollar un plan de mantenimiento que le permita a la empresa mejorar.</li><li>Acercar a los integrantes a la industria y desarrollar sus habilidades.</li><li>Estudiar las máquinas del proceso y entender cómo aplicarlas a futuro.</li></ul></div><div><h4>Limitaciones</h4><ul><li>El tiempo: varios integrantes trabajan además de estudiar.</li><li>La distancia a San Roque de Montes y el transporte de ida y vuelta.</li><li>La poca experiencia previa del equipo para investigar y organizar un proyecto así.</li></ul></div></div></details>
+      <details><summary>Qué se vio en planta</summary>
+        <p>En el recorrido se identificaron pasteurizadora, chiller, tina quesera, mezcladora, malaxadoras y el equipo Tetra Pak del queso ranchero. En los tableros que alimentan y controlan la pasteurizadora se tomaron como referencia 120 V de tensión, 100 A de corriente y 15 kW de potencia nominal; el reporte aclara que falta identificar a qué circuito corresponde cada magnitud antes de usarla en cálculos. El PLC ejecuta el tratamiento térmico y la HMI permite al operador supervisar los parámetros en tiempo real.</p>
+        <figure class="foto ancho"><img src="assets/img/panel.webp" alt="Tablero eléctrico que alimenta la sección de producción" loading="lazy"><figcaption>Tablero eléctrico que alimenta la sección de producción</figcaption></figure></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EMPRESA ============ -->
+<section id="empresa" class="sec gris">
+  <div class="wrap">
+    <h2>FAMO Alimentos</h2>
+    <div class="dos">
+      <div>
+        <p class="grande">Empresa familiar de San Roque de Montes, Guanajuato, dedicada a elaborar, comercializar y distribuir productos lácteos. Muchos la conocen todavía por su primer nombre: Quesos San Roque.</p>
+        <ol class="linea">
+          <li><b>2014</b><span>Arnulfo Muñoz Ríos funda Quesos San Roque como negocio familiar de quesos y leche, con un hato reducido y recursos limitados.</span></li>
+          <li><b>2019</b><span>Con ahorro y reinversión llega la maquinaria propia. La empresa se registra como FAMO Alimentos.</span></li>
+          <li><b>Hoy</b><span>Dos plantas de producción, tres centros de distribución (Celaya, Guadalajara y San Luis Potosí) y entre 400 y 450 trabajadores operativos en tres turnos.</span></li>
+        </ol>
+      </div>
+      <figure class="foto"><img src="assets/img/fabrica.webp" alt="Fachada de la planta de FAMO Alimentos" loading="lazy"><figcaption>La planta vista desde el exterior</figcaption></figure>
+    </div>
+    <dl class="listas">
+      <div><dt>Marcas</dt><dd>FAMO Alimentos, San Roque, Bonamark y Villa Magna</dd></div>
+      <div><dt>Productos</dt><dd>Quesos manchego, ranchero, quesadilla, panela, asadero, chipotle y Oaxaca; cremas, jocoque y cajeta</dd></div>
+      <div><dt>Clientes</dt><dd>Nestlé, El Zorro, Oxxo, H-E-B, Chedraui, Ahorra Max, Pampas, Bara, La Alemana y tiendas de abarrotes locales</dd></div>
+      <div><dt>Proceso</dt><dd>Recibo de leche, pasteurización, cuajado, escurrido, asadero, moldeo, empaque y crema</dd></div>
+    </dl>
+    <div class="plegables">
+      <details><summary>Misión, visión y valores</summary>
+        <p><b>Misión.</b> Ser una empresa apasionada en crear productos lácteos de calidad, especializada en acercar experiencias de sabor y bienestar para las familias.</p>
+        <p><b>Visión.</b> Convertirse en una empresa referente a nivel nacional que potencialice el crecimiento a través de alianzas estratégicas con accionistas, clientes y proveedores, trascendiendo gracias al talento de su personal, enfocada en la rentabilidad, innovación y sustentabilidad, acercando sus productos a más familias mexicanas.</p>
+        <p><b>Valores.</b> Responsabilidad, inclusión, esfuerzo, trabajo en equipo y transparencia.</p></details>
+      <details><summary>Política de calidad e inocuidad</summary>
+        <p>FAMO se compromete a implementar, mantener y mejorar un Sistema de Gestión de Calidad e Inocuidad Alimentaria conforme a FSSC 22000:2018, los programas de prerrequisitos basados en normas oficiales mexicanas y los requisitos legales vigentes. Eso implica:</p>
+        <ul><li>Controles eficaces en todas las etapas, de la recepción de materias primas a la distribución.</li><li>Una cultura de inocuidad con personal capacitado y consciente de su responsabilidad.</li><li>Un enfoque basado en riesgos y oportunidades para prevenir peligros.</li><li>Comunicación eficaz, interna y externa, con las partes interesadas.</li><li>Objetivos de calidad e inocuidad medidos con indicadores.</li><li>Los recursos necesarios para sostener el sistema y revisiones periódicas de la política.</li></ul></details>
+      <details><summary>Cómo trabaja Mantenimiento</summary>
+        <p>El equipo fue asesorado por el Ing. Maldonado, planeador y coordinador de Mantenimiento. Cada semana se asignan a los técnicos de cada turno las órdenes de trabajo del plan maestro; los correctivos y actividades adicionales se anotan en una bitácora; las solicitudes se juntan para el plan de intervención del domingo. Cada orden se revisa y se firma si fue efectiva. También se gestionan refacciones, consumibles y órdenes de compra, y se lleva un control semanal de gastos por equipo o área. Producción, Mantenimiento, Calidad y Almacenes se reúnen cada tercer día.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CÁLCULOS ============ -->
+<section id="calculos" class="sec">
+  <div class="wrap">
+    <h2>Cuánto calor se mueve y cuánto se recupera</h2>
+    <p class="intro">Con el flujo y las temperaturas del simulador, el equipo calculó el flujo másico, el calor que recibe la leche y la potencia que se recupera en regeneración. Mueve los controles para ver cómo cambian los resultados con las mismas ecuaciones.</p>
+    <div class="calc">
+      <form class="calc-in" onsubmit="return false">
+        <label>Flujo de producto <output><b id="o-q"></b> L/h</output><input id="in-q" type="range" min="3000" max="8000" step="50" value="5850"></label>
+        <label>Entrada de leche cruda <output><b id="o-tin"></b> °C</output><input id="in-tin" type="range" min="2" max="10" step="0.5" value="6"></label>
+        <label>Salida de regeneración <output><b id="o-treg"></b> °C</output><input id="in-treg" type="range" min="25" max="55" step="0.1" value="38.8"></label>
+        <label>Temperatura de pasteurización <output><b id="o-tp"></b> °C</output><input id="in-tp" type="range" min="72" max="78" step="0.1" value="73.5"></label>
+        <p class="fijo">Fijos, como en el reporte: densidad de la leche 1,030 kg/m³ y calor específico 3,900 J/kg·K.</p>
+        <button type="button" class="btn sec" id="calc-reset" hidden>Volver a los datos del reporte</button>
+      </form>
+      <div class="calc-out" aria-live="polite">
+        <div class="res"><span>Flujo másico</span><b><i id="r-m"></i> kg/s</b><code>ṁ = ρ · V̇</code></div>
+        <div class="res hot"><span>Calor transferido en calentamiento</span><b><i id="r-qc"></i> kW</b><code>Q̇ = ṁ · cp · (T<sub>past</sub> − T<sub>reg</sub>)</code></div>
+        <div class="res cold"><span>Potencia recuperada en regeneración</span><b><i id="r-qr"></i> kW</b><code>Q̇<sub>reg</sub> = ṁ · cp · (T<sub>reg</sub> − T<sub>entrada</sub>)</code></div>
+        <div class="split"><div class="split-bar"><i id="split-reg"></i></div><p>De todo el calor que necesita la leche para llegar a pasteurización, la regeneración aporta el <b><i id="r-pct"></i>%</b>. El resto lo pone el agua caliente.</p></div>
+      </div>
+    </div>
+    <div class="dos figs">
+      <figure class="foto"><img src="assets/img/simulador.webp" alt="Pantalla del simulador de la pasteurizadora HTST con temperaturas y consignas" loading="lazy"><figcaption>Simulador que facilitó la empresa: de aquí salen las temperaturas y el flujo de 5,850 L/h</figcaption></figure>
+      <figure class="foto"><img src="assets/img/flujo.webp" alt="Simulación de flujo turbulento en una sección de tubería" loading="lazy"><figcaption>Simulación ilustrativa del flujo en una sección del tubo de retención (diámetro 13.5 cm, longitud 4.0 m, régimen turbulento)</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EQUIPOS ============ -->
+<section id="equipos" class="sec gris">
+  <div class="wrap">
+    <h2>Los diez equipos con seguimiento</h2>
+    <p class="intro">Además de la pasteurizadora, el equipo levantó la ficha técnica de diez equipos de la planta y reunió sus folios de mantenimiento. Elige uno para verlo funcionar.</p>
+    <div class="eq">
+      <div class="eq-lista" id="eq-lista" role="tablist" aria-label="Equipos"></div>
+      <div class="eq-visor"><canvas id="c-eq" aria-label="Modelo 3D animado del equipo seleccionado"></canvas><p class="pista">Arrastra para girar</p></div>
+      <article class="eq-ficha" id="eq-ficha" aria-live="polite"></article>
+    </div>
+    <p class="fuente">Los modelos 3D son representaciones simplificadas para explicar cómo trabaja cada equipo; no son planos del fabricante. Datos y fotos: fichas técnicas del proyecto, levantadas el 11 de septiembre de 2026.</p>
+  </div>
+</section>
+
+<!-- ============ ANÁLISIS ============ -->
+<section id="analisis" class="sec">
+  <div class="wrap">
+    <h2>Lo que dicen los folios</h2>
+    <p class="intro">Los 78 folios de mantenimiento se analizaron con las herramientas de la materia. Cada pestaña responde una pregunta distinta.</p>
+    <div class="tabs" id="an-tabs" role="tablist" aria-label="Herramientas de análisis">
+      <button role="tab" data-t="pareto">Pareto</button><button role="tab" data-t="conf">Confiabilidad</button><button role="tab" data-t="estr">Estratificación</button><button role="tab" data-t="disp">Dispersión</button><button role="tab" data-t="ctrl">Control</button><button role="tab" data-t="davies">Curva de Davies</button><button role="tab" data-t="ishi">Ishikawa</button><button role="tab" data-t="cpm">Ruta crítica</button>
+    </div>
+
+    <div class="an-panel" id="an-pareto">
+      <h3>¿Dónde se va el tiempo de mantenimiento?</h3>
+      <p class="lectura">Cuatro de nueve equipos concentran el 81.8% de las 678.75 horas. La Malaxadora doble listón 250 sola se lleva el 39%: ahí conviene enfocar el plan preventivo.</p>
+      <div id="g-pareto"></div>
+      <p class="nota">En rojo, los equipos que acumulan el primer 80%. El Banco de capacitores no aparece porque no tiene folios registrados.</p>
+    </div>
+
+    <div class="an-panel" id="an-conf" hidden>
+      <h3>¿Qué tan probable es que un equipo trabaje sin fallar?</h3>
+      <p class="lectura">El ajuste de Weibull da β = 0.56, menor que 1: en la planta predominan las fallas tempranas, las que vienen de montaje, arranque o refacciones, no del desgaste.</p>
+      <dl class="ind fila"><div><dt>β, forma</dt><dd>0.5582</dd></div><div><dt>θ, vida característica</dt><dd>590.8 h</dd></div><div><dt>R² del ajuste</dt><dd>0.8968</dd></div><div><dt>MTBF Weibull</dt><dd>983.5 h</dd></div></dl>
+      <div class="dos graf">
+        <div><h4>Recta de Weibull</h4><div id="g-weibull"></div></div>
+        <div><h4>Curva de confiabilidad</h4><div id="g-rt"></div>
+          <label class="slider">Tiempo de misión: <b id="o-t"></b> h<input id="in-t" type="range" min="0" max="1500" step="2" value="16"></label>
+          <p class="lectura chica">Confiabilidad <b><span id="o-r"></span>%</b> · probabilidad de falla <b><span id="o-f"></span>%</b>. Con 16 h el reporte obtiene 87.51%.</p></div>
+      </div>
+      <h4>Confiabilidad a 16 horas por equipo</h4><div id="g-r16" class="angosto"></div>
+    </div>
+
+    <div class="an-panel" id="an-estr" hidden>
+      <h3>¿En qué área y en qué mes se concentran?</h3>
+      <p class="lectura">Proceso concentra el 61.9% de las horas de mantenimiento y marzo de 2026 es el mes con más folios abiertos.</p>
+      <dl class="ind fila"><div><dt>Proceso</dt><dd>52 folios · 419.83 h</dd></div><div><dt>Empaque</dt><dd>24 folios · 241.92 h</dd></div><div><dt>Servicios</dt><dd>2 folios · 17.00 h</dd></div><div><dt>MTTR general</dt><dd>8.70 h por folio</dd></div></dl>
+      <div id="g-estr"></div>
+      <p class="nota"><span class="key" style="--c:#3c8dd9"></span>Proceso <span class="key" style="--c:#e2a53a"></span>Empaque <span class="key" style="--c:#9aa7b1"></span>Servicios. Cinco folios traen fecha de 2014 o 2024 y quedaron marcados para revisión.</p>
+    </div>
+
+    <div class="an-panel" id="an-disp" hidden>
+      <h3>¿Más registros significan más minutos?</h3>
+      <p class="lectura">Sí: r = 0.77, relación fuerte y positiva. En promedio, cada registro adicional en un folio suma 14.9 minutos de mantenimiento.</p>
+      <div id="g-disp"></div>
+      <p class="nota">Cada punto es un folio. Pasa el cursor para ver el equipo.</p>
+    </div>
+
+    <div class="an-panel" id="an-ctrl" hidden>
+      <h3>¿El mantenimiento de la Malaxadora está bajo control?</h3>
+      <p class="lectura">Ninguno de sus 24 folios sale de los límites: el proceso está bajo control estadístico, aunque la variación es grande. La media es de <span id="o-lc"></span> minutos por folio y el límite superior llega a <span id="o-lsc"></span>.</p>
+      <div id="g-ctrl"></div>
+      <p class="nota">Gráfica I de valores individuales, en el orden del número de folio. Límites: media ± 2.66 × rango móvil medio.</p>
+    </div>
+
+    <div class="an-panel" id="an-davies" hidden>
+      <h3>¿En qué etapa de su vida están los equipos?</h3>
+      <p class="lectura">Con β = 0.56 la planta cae en la zona I de la curva de la bañera. La recomendación para esa zona es mejorar el montaje, las pruebas de arranque y la calidad de las refacciones.</p>
+      <div id="g-davies"></div>
+      <p class="nota">La forma de la curva usa los valores ilustrativos del reporte; el punto rojo ubica la zona, no una edad exacta.</p>
+    </div>
+
+    <div class="an-panel" id="an-ishi" hidden>
+      <h3>¿Qué podría hacer fallar a la pasteurizadora?</h3>
+      <p class="lectura">El equipo planteó las causas posibles en las seis categorías del diagrama de Ishikawa.</p>
+      <ul class="ishi" id="g-ishi"></ul>
+    </div>
+
+    <div class="an-panel" id="an-cpm" hidden>
+      <h3>¿Cuánto tardaría un mantenimiento mayor de la Malaxadora?</h3>
+      <p class="lectura">29 horas. La ruta crítica es A → B → G → I → J → K → L: lo que manda es el tiempo de entrega de rodamientos y sellos, 16 horas.</p>
+      <div id="g-gantt"></div>
+      <p class="nota">En rojo, la ruta crítica; en gris, actividades con holgura (la barra clara indica cuánto pueden retrasarse). Actividades y duraciones son la propuesta del equipo para el equipo con más folios y menor confiabilidad.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLAN ============ -->
+<section id="plan" class="sec gris">
+  <div class="wrap">
+    <h2>Plan de trabajo</h2>
+    <p class="intro">Tres fases de treinta días, del 28 de agosto al 26 de noviembre de 2026. El avance es el que registra el cronograma del reporte.</p>
+    <div class="fases" id="fases"></div>
+
+    <h3 class="sub">Quién hizo el proyecto</h3>
+    <div class="dos">
+      <ul class="gente">
+        <li>Gustavo Ezequiel Tavares Sánchez</li><li>Joel Alberto Guzmán Pastor</li><li>Miguel Ángel Eduardo Chávez Villarreal</li><li>Eduardo Gabriel Rizo Gutiérrez</li><li>Miguel Ángel Arriaga Lara</li>
+      </ul>
+      <dl class="listas una">
+        <div><dt>Docentes</dt><dd>Ing. Miguel Ángel García Rosas, Ing. Julio César Funes Tapia e Ing. Alejandro Arredondo Santos</dd></div>
+        <div><dt>Asesor en planta</dt><dd>Ing. Maldonado, planeador y coordinador de Mantenimiento de FAMO</dd></div>
+        <div><dt>Institución</dt><dd>Instituto Tecnológico Superior de Purísima del Rincón, Ingeniería Electromecánica, quinto semestre</dd></div>
+      </dl>
+    </div>
+    <div class="plegables">
+      <details><summary>Referencias</summary>
+        <ul class="refs"><li>U.S. Food and Drug Administration (2019). <i>Grade “A” Pasteurized Milk Ordinance (PMO)</i>. U.S. Department of Health and Human Services.</li><li>Food and Agriculture Organization of the United Nations (2011). Documento técnico, fao.org/4/i2085e/i2085e00.pdf</li><li>Food and Agriculture Organization of the United Nations (s. f.). <i>Milk processing</i> y <i>Primary production</i>.</li><li>Flowers, P., Theopold, K., Langley, R. y Robinson, W. R. (2022). <i>Química 2ed</i>. OpenStax.</li><li>Calderón, H. R. (2003). <i>Lecturas básicas de metodología de la investigación</i>. McGraw Hill.</li><li>García, G. (2017). <i>Formato de tesis ITESPR</i>.</li><li>Sojo Monzón, V. (2003). <i>Normas de la APA para las citas y referencias bibliográficas</i>. Universidad Central de Venezuela.</li></ul></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="pie">
+  <div class="wrap">
+    <img src="assets/img/logo-famo.webp" alt="FAMO Alimentos" width="64" height="54" loading="lazy">
+    <p><b>Diseño de programa de mantenimiento en la empresa FAMO.</b> Reporte de proyecto de asignatura, Instituto Tecnológico Superior de Purísima del Rincón, 2026.</p>
+    <p><a href="teoria.html">Leer el marco teórico</a></p>
+  </div>
+</footer>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

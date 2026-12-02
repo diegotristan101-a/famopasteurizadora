@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marco teórico · FAMO y la pasteurizadora</title>
+<meta name="description" content="Marco teórico del proyecto: mantenimiento industrial, herramientas de análisis de fallas, confiabilidad, almacén MRO, pasteurización, mecánica de fluidos y equipos térmicos.">
+<link rel="icon" href="assets/img/logo-famo.webp">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="pipebar" aria-hidden="true"><i></i></div>
+<header class="top">
+  <a class="brand" href="index.html"><img src="assets/img/logo-famo.webp" alt="FAMO Alimentos" width="52" height="44"><span>Proyecto P02<small>Ingeniería Electromecánica, ITSPR</small></span></a>
+  <a class="volver" href="index.html">Volver al proyecto</a>
+</header>
+
+<div class="wrap teo">
+  <nav class="teo-nav" aria-label="Temas">
+    <a href="#mantenimiento">Mantenimiento industrial</a><a href="#tipos">Tipos de mantenimiento</a><a href="#tpm">TPM y OEE</a><a href="#herramientas">Herramientas de análisis</a><a href="#confiabilidad">Confiabilidad</a><a href="#programacion">Programación</a><a href="#almacen">Almacén y refacciones</a><a href="#pasteurizacion">Pasteurización</a><a href="#fluidos">Mecánica de fluidos</a><a href="#termicos">Equipos térmicos</a>
+  </nav>
+
+  <article>
+    <h1>Marco teórico</h1>
+    <p class="grande">La teoría que sostiene el proyecto, ordenada por tema. Cada fórmula aparece con el número que tiene en el reporte.</p>
+
+    <h2 id="mantenimiento">Mantenimiento industrial</h2>
+    <p>El mantenimiento industrial es el conjunto de acciones técnicas, operativas y administrativas organizadas para conservar un equipo o devolverlo a un estado en el que pueda cumplir su función. Según normas como ISO 55000 y UNE-EN 13306, los equipos son los activos que generan valor en una empresa; por eso el mantenimiento dejó de verse como un gasto y se volvió una parte estratégica para cuidar la vida útil, trabajar con seguridad y evitar paros costosos.</p>
+    <h3>Cuatro generaciones</h3>
+    <ol>
+      <li><b>Hasta la Segunda Guerra Mundial.</b> Máquinas robustas y simples. Mantenimiento reactivo: se operaba hasta la falla.</li>
+      <li><b>1950 a 1970.</b> Alta mecanización. Nace el mantenimiento preventivo: revisiones, lubricación y sustitución programada por horas o intervalos fijos.</li>
+      <li><b>1970 a 2000.</b> Confiabilidad, mantenibilidad y efectividad global. Se consolidan RCM y TPM, junto con el predictivo por vibraciones, termografía y tribología.</li>
+      <li><b>Industria 4.0.</b> IIoT, analítica de datos, aprendizaje automático y gemelos digitales. Mantenimiento prescriptivo y predictivo en tiempo real.</li>
+    </ol>
+    <h3>Preservación y mantenimiento</h3>
+    <p>La preservación protege el recurso físico contra el deterioro; puede ser periódica (limpieza, lubricación, apriete y pintura a cargo del operador), periódica técnica (a cargo de mantenimiento) o total. El mantenimiento, en cambio, asegura la función: que el equipo siga dando el servicio en condiciones de calidad, seguridad y costo.</p>
+    <h3>Recursos que necesita un sistema de mantenimiento</h3>
+    <ul>
+      <li><b>Humanos:</b> técnicos en electromecánica, automatización, instrumentación y soldadura sanitaria, con un coordinador o planeador.</li>
+      <li><b>Financieros:</b> presupuesto para compras MRO, servicios externos y proyectos de mejora.</li>
+      <li><b>Materiales:</b> almacén con piezas de rotación constante y refacciones críticas.</li>
+      <li><b>Infraestructura:</b> taller con instrumentos calibrados y equipo de seguridad.</li>
+      <li><b>Información:</b> manuales, planos, fichas técnicas, órdenes de trabajo e historial.</li>
+    </ul>
+    <h3>Funciones del equipo de mantenimiento</h3>
+    <ul><li>Planificar, coordinar y ejecutar las rutinas preventivas y predictivas.</li><li>Atender con prontitud los reportes de correctivo.</li><li>Administrar el stock de refacciones y consumibles.</li><li>Registrar y evaluar cada semana los indicadores clave.</li><li>Asegurar el cumplimiento de inocuidad (FSSC 22000) y seguridad ocupacional.</li></ul>
+    <details><summary>Los 12 principios de organización</summary>
+      <ol><li><b>Objetivo:</b> toda tarea contribuye a la continuidad y rentabilidad de la producción.</li><li><b>Especialización:</b> tareas según las competencias técnicas del personal.</li><li><b>Jerarquía:</b> líneas formales de autoridad.</li><li><b>Paridad de autoridad y responsabilidad:</b> quien recibe una responsabilidad recibe la autoridad y los recursos.</li><li><b>Unidad de mando:</b> cada trabajador rinde cuentas a un solo supervisor.</li><li><b>Divulgación:</b> procedimientos estándar publicados y accesibles.</li><li><b>Tramo de control:</b> un número manejable de técnicos por supervisor.</li><li><b>Coordinación:</b> comunicación fluida con Producción, Calidad y Compras.</li><li><b>Continuidad:</b> revisión constante del plan maestro.</li><li><b>Flexibilidad:</b> capacidad de reasignar recursos ante emergencias.</li><li><b>Eficiencia:</b> máxima disponibilidad con el menor costo por intervención.</li><li><b>Equilibrio:</b> balance entre preventivo programado y atención de correctivos.</li></ol></details>
+    <h3>Código ICGM</h3>
+    <p>El Índice de Clasificación para el Gasto de Mantenimiento prioriza las órdenes de trabajo combinando la criticidad del equipo con la urgencia del trabajo.</p>
+    <p class="formula">ICGM = código de equipo × código de trabajo <small>Ecuación 1</small></p>
+
+    <h2 id="tipos">Tipos de mantenimiento</h2>
+    <h3>Correctivo</h3>
+    <p>Repara o cambia componentes cuando la falla ya ocurrió. El <b>de emergencia</b> llega de forma imprevista, detiene la producción y es el más costoso por los paros, las prisas y las compras de última hora. El <b>programado o diferido</b> se aplica cuando la falla no frena el proceso o hay un equipo de respaldo: permite planear la reparación para un paro oportuno, con refacciones y personal asegurados.</p>
+    <h3>Preventivo</h3>
+    <p>Se realiza a intervalos regulares de tiempo o de uso, sin esperar la falla: inspecciones visuales y revisión de holguras, cambio periódico de piezas de desgaste, limpieza, lubricación según el fabricante y reapriete de tornillería.</p>
+    <h3>Predictivo</h3>
+    <p>Monitorea variables del equipo para detectar síntomas antes de que la avería sea grave.</p>
+    <ul><li><b>Análisis de vibraciones:</b> desalineación, desbalanceo y daño en rodamientos o engranajes.</li><li><b>Termografía infrarroja:</b> puntos calientes en tableros, conexiones o zonas de fricción.</li><li><b>Análisis de aceites:</b> estado del lubricante y partículas metálicas por desgaste.</li><li><b>Ultrasonido:</b> fugas de aire o presión y fricción inicial en rodamientos.</li></ul>
+
+    <h2 id="tpm">TPM y OEE</h2>
+    <p>El Mantenimiento Productivo Total es una filosofía de origen japonés que busca la máxima efectividad de los sistemas de producción con la participación de todo el personal. Se sostiene en ocho pilares: mantenimiento autónomo, mantenimiento planificado, mejoras enfocadas (Kobetsu Kaizen), capacitación, gestión temprana de equipos, mantenimiento de la calidad, TPM en áreas administrativas, y seguridad, salud y medio ambiente.</p>
+    <p>La Eficiencia Global de los Equipos (OEE) mide el porcentaje de tiempo productivo real.</p>
+    <p class="formula">OEE % = Disponibilidad × Rendimiento × Calidad <small>Ecuación 2</small></p>
+    <p class="formula">Disponibilidad = Tiempo de operación real ÷ Tiempo de operación planificado <small>Ecuación 3. Mide las pérdidas por tiempo muerto.</small></p>
+    <p class="formula">Rendimiento = Producción real ÷ Producción teórica a velocidad nominal <small>Ecuación 4. Mide las pérdidas por velocidad reducida o microparadas.</small></p>
+    <p class="formula">Calidad = Unidades conformes ÷ Unidades totales producidas <small>Ecuación 5. Mide las pérdidas por producto fuera de especificación.</small></p>
+    <h3>Las seis grandes pérdidas</h3>
+    <table class="tabla"><thead><tr><th>Afecta a</th><th>Pérdida</th><th>Qué es</th></tr></thead><tbody>
+      <tr><td rowspan="2">Disponibilidad</td><td>Averías</td><td>Detenciones no programadas por fallas mecánicas o eléctricas.</td></tr>
+      <tr><td>Ajustes</td><td>Cambios de producto, calibraciones o lavados CIP.</td></tr>
+      <tr><td rowspan="2">Rendimiento</td><td>Microparadas</td><td>Interrupciones de menos de 5 minutos por atascos o sensores obstruidos.</td></tr>
+      <tr><td>Velocidad</td><td>Operar por debajo de la velocidad nominal.</td></tr>
+      <tr><td rowspan="2">Calidad</td><td>Defectos</td><td>Producto fuera de especificación en operación continua.</td></tr>
+      <tr><td>Arranque</td><td>Mermas de los primeros minutos de la puesta en marcha.</td></tr>
+    </tbody></table>
+
+    <h2 id="herramientas">Herramientas de análisis y diagnóstico de fallas</h2>
+    <h3>Diagrama de Pareto</h3>
+    <p>Barras ordenadas de mayor a menor con una línea de porcentaje acumulado. Se apoya en la regla 80/20: cerca del 80% de los paros o costos viene del 20% de los problemas. Se construye registrando las fallas de un periodo, ordenándolas por horas perdidas, número o costo, calculando el porcentaje individual y acumulado, y ubicando las pocas causas que concentran el impacto.</p>
+    <h3>Diagrama de Ishikawa</h3>
+    <p>Esquema en espina de pescado para analizar las causas de un problema. En mantenimiento se clasifican en las 6M: maquinaria, mano de obra, métodos, materiales, medio ambiente y medición.</p>
+    <h3>Hoja de verificación</h3>
+    <p>Formato para recolectar datos de forma sencilla en el área de trabajo: rutinas de inspección, parámetros operativos o conteos de fallas recurrentes.</p>
+    <h3>Histograma</h3>
+    <p>Barras que muestran la distribución de frecuencias de una variable continua, como los tiempos de reparación o las variaciones de temperatura en un intercambiador.</p>
+    <h3>Gráficos de control</h3>
+    <p>Monitorean una variable en el tiempo para saber si el proceso es estable. Tienen tres líneas guía: línea central, límite de control superior y límite de control inferior.</p>
+    <h3>Diagrama de dispersión</h3>
+    <p>Evalúa la relación entre dos variables continuas; por ejemplo, velocidad de flujo contra tasa de incrustación.</p>
+    <h3>Estratificación</h3>
+    <p>Clasifica los datos en grupos homogéneos (turno, modelo de máquina, tipo de refacción, operador) para aislar el origen real de un patrón de fallas.</p>
+    <h3>AMEF</h3>
+    <p>El Análisis del Modo y Efecto de Fallas identifica los modos de falla potenciales, evalúa causas e impactos y prioriza acciones con el Número de Prioridad de Riesgo. Cada factor se califica de 1 a 10.</p>
+    <p class="formula">NPR = Severidad × Ocurrencia × Detección <small>Ecuación 6</small></p>
+
+    <h2 id="confiabilidad">Confiabilidad, mantenibilidad y disponibilidad</h2>
+    <p class="formula">MTBF = Tiempo total de operación ÷ Número total de fallas <small>Ecuaciones 7 y 12. Tiempo medio entre fallas: un valor alto indica un equipo confiable.</small></p>
+    <p class="formula">MTTR = Tiempo total de paro por reparación ÷ Número total de fallas <small>Ecuaciones 8 y 13. Tiempo medio para reparar: un valor bajo indica reparaciones rápidas y ordenadas.</small></p>
+    <p class="formula">Disponibilidad = MTBF ÷ (MTBF + MTTR) × 100 <small>Ecuaciones 9 y 14. Para tener alta disponibilidad el equipo debe fallar poco y repararse rápido.</small></p>
+    <h3>Distribución de Weibull y curva de la bañera</h3>
+    <p>Weibull modela el tiempo hasta la falla. Su parámetro de forma β indica en qué etapa de vida está el equipo.</p>
+    <table class="tabla"><thead><tr><th>Etapa</th><th>β</th><th>Qué pasa</th></tr></thead><tbody>
+      <tr><td>Fallas tempranas</td><td>β &lt; 1</td><td>La tasa de fallas baja con el tiempo. Errores de montaje, piezas defectuosas o mala instalación.</td></tr>
+      <tr><td>Fallas aleatorias</td><td>β = 1</td><td>Tasa constante. Eventos imprevistos o sobrecargas externas.</td></tr>
+      <tr><td>Desgaste</td><td>β &gt; 1</td><td>La tasa sube por envejecimiento, fricción, fatiga o corrosión.</td></tr>
+    </tbody></table>
+    <p>Con tasa de fallas constante, la probabilidad de que un equipo opere sin fallar durante un tiempo t es:</p>
+    <p class="formula">R(t) = e<sup>−λt</sup> = e<sup>−t / MTBF</sup> <small>Ecuación 10</small></p>
+
+    <h2 id="programacion">Métodos de programación</h2>
+    <p><b>Diagrama de Gantt.</b> Barras horizontales sobre una escala de tiempo para planear, asignar responsables y seguir el avance.</p>
+    <p><b>PERT.</b> Para proyectos con incertidumbre en la duración. Usa tres estimaciones: optimista (a), más probable (m) y pesimista (b).</p>
+    <p class="formula">Te = (a + 4m + b) ÷ 6 <small>Ecuación 11</small></p>
+    <p><b>CPM, ruta crítica.</b> Para proyectos con tiempos conocidos. Identifica la secuencia de actividades con holgura cero: si una se retrasa, se retrasa todo.</p>
+
+    <h2 id="almacen">Almacén de mantenimiento y refacciones MRO</h2>
+    <p>Los materiales MRO (mantenimiento, reparación y operaciones) son las refacciones, consumibles, herramientas y accesorios que mantienen la planta en buen estado sin formar parte del producto: repuestos críticos, repuestos de rotación regular, insumos consumibles, herramientas y equipo de protección.</p>
+    <p><b>Clasificación ABC / VED.</b> ABC ordena las refacciones por costo acumulado; VED, por su importancia en el proceso (vitales, esenciales o deseables). Juntas indican qué comprar primero y qué mantener siempre en existencia.</p>
+    <p class="formula">ROP = (d × L) + SS <small>Ecuación 15. Punto de reorden: d es la demanda diaria promedio, L el tiempo de entrega en días y SS el stock de seguridad.</small></p>
+    <p class="formula">SS = Z × σ<sub>L</sub> <small>Ecuación 16. Z depende del nivel de servicio deseado y σ es la variación estimada en las entregas.</small></p>
+    <ul><li><b>5S:</b> almacén limpio, identificado y ordenado.</li><li><b>Tarjetas Kanban:</b> señal visual para reponer consumibles.</li><li><b>Kitting:</b> preparar por adelantado todas las refacciones y herramientas de una orden de trabajo, lo que reduce el MTTR.</li></ul>
+
+    <h2 id="pasteurizacion">Pasteurización y pasteurizadoras</h2>
+    <p>La pasteurización es un tratamiento térmico que inactiva patógenos y reduce la carga microbiana sin llegar a esterilizar: calentar, sostener la temperatura un tiempo exacto y enfriar de inmediato. El principio lo descubrió Louis Pasteur en la década de 1860, al estudiar por qué se agriaban el vino y la cerveza; los pasteurizadores industriales continuos fueron un logro posterior de la ingeniería. En 1924 el Servicio de Salud Pública de Estados Unidos promulgó la Standard Milk Ordinance, que unificó las exigencias sanitarias.</p>
+    <table class="tabla"><thead><tr><th>Tipo</th><th>Referencia para leche</th><th>Cómo trabaja</th></tr></thead><tbody>
+      <tr><td>LTLT</td><td>63 °C / 30 min</td><td>Por lotes, dentro de un tanque encamisado.</td></tr>
+      <tr><td>HTST</td><td>72 °C / 15 s</td><td>Flujo continuo con intercambiador y tubo de retención.</td></tr>
+      <tr><td>HHST</td><td>89 °C / 1 s</td><td>Flujo continuo con control muy preciso; a mayor temperatura, menos tiempo.</td></tr>
+      <tr><td>UHT</td><td>Muy alta / muy corto</td><td>Tratamiento intensivo con envasado aséptico.</td></tr>
+    </tbody></table>
+    <h3>Componentes de una pasteurizadora industrial</h3>
+    <ol><li>Intercambiadores de calor, de placas o tubulares.</li><li>Bombas sanitarias de impulsión.</li><li>Tuberías y válvulas de desviación de flujo.</li><li>Sensores de temperatura, presión y caudal.</li><li>Tubos de retención dimensionados.</li><li>Enfriamiento automático y módulos de limpieza en sitio (CIP).</li></ol>
+    <p>El éxito del proceso depende de equilibrar tres variables: tiempo de residencia, gradiente térmico y caudal constante. Las incrustaciones en las placas (fouling) o un sensor descalibrado alteran el perfil de temperatura y comprometen la inocuidad del lote; por eso el mantenimiento preventivo es parte del proceso.</p>
+
+    <h2 id="fluidos">Mecánica de fluidos</h2>
+    <p>Estudia el comportamiento de los fluidos en reposo y en movimiento. Dentro de una pasteurizadora circulan a la vez la leche, el agua caliente, el agua fría y las soluciones de limpieza, movidos por bombas a través de tuberías, válvulas e intercambiadores.</p>
+    <p class="formula">Q = A · v <small>Ecuación 17. Caudal volumétrico: área de la sección por velocidad promedio. Si el caudal cambia, cambia el tiempo que la leche tarda en recorrer el sistema.</small></p>
+    <p><b>Presión.</b> Para que un fluido avance debe existir una diferencia de presión. Las bombas aportan la energía para vencer las pérdidas por fricción en paredes, válvulas, curvas y conexiones.</p>
+    <p><b>Viscosidad.</b> Resistencia de un fluido a fluir. A mayor viscosidad, mayores pérdidas de presión.</p>
+    <p class="formula">ρ = m ÷ V <small>Ecuación 18. Densidad: masa entre volumen.</small></p>
+    <p><b>Compresibilidad.</b> Para estos análisis la leche se considera prácticamente incompresible: en operación normal, los cambios de presión no modifican su volumen de forma importante.</p>
+    <p class="formula">Re = ρ · v · D ÷ μ <small>Ecuación 19. Número de Reynolds: distingue el flujo laminar, ordenado, del turbulento, con mezcla.</small></p>
+
+    <h2 id="termicos">Máquinas y equipos térmicos</h2>
+    <p>Son dispositivos que generan, transfieren, transforman o aprovechan energía en forma de calor. La pasteurizadora es un equipo térmico porque su funcionamiento depende de transferir calor de forma controlada hacia la leche y después hacia un medio de enfriamiento.</p>
+    <h3>Combustibles y combustión</h3>
+    <p>Un combustible libera energía al reaccionar con un comburente, normalmente oxígeno. Su poder calorífico es la energía que puede liberar. No todas las pasteurizadoras queman combustible directamente: pueden usar electricidad, agua caliente o vapor.</p>
+    <p class="formula">CH₄ + 2O₂ → CO₂ + 2H₂O + energía <small>Combustión del metano, principal componente del gas natural.</small></p>
+    <h3>Transferencia de calor</h3>
+    <ul><li><b>Conducción:</b> por contacto directo, a través de las paredes metálicas del intercambiador.</li><li><b>Convección:</b> por el movimiento de un fluido. Es forzada cuando lo mueven bombas o ventiladores.</li><li><b>Radiación:</b> por ondas electromagnéticas. Aquí importa sobre todo como pérdida hacia el ambiente.</li></ul>
+    <p>Un intercambiador de calor transfiere energía entre dos fluidos a distinta temperatura sin mezclarlos. En alimentos son comunes los de placas, por su gran superficie en poco espacio.</p>
+    <p class="formula">Q = m · Cp · ΔT <small>Ecuación 20. Calor transferido: masa por calor específico por cambio de temperatura.</small></p>
+    <p><b>Regeneración.</b> Aprovecha el calor de la leche ya pasteurizada para precalentar la que entra fría, y así reduce la energía externa necesaria.</p>
+    <p class="formula">ṁ = ρ · A · V = ρ · V̇ <small>Ecuaciones 21 y 22. Flujo másico: masa que atraviesa una sección por unidad de tiempo.</small></p>
+    <p class="formula">Q̇<sub>rec</sub> = ṁ · Cp · (T<sub>entrada</sub> − T<sub>salida</sub>) <small>Ecuaciones 23 y 24. Potencia térmica recuperada en regeneración.</small></p>
+    <p><b>Pérdidas y eficiencia.</b> Parte del calor se pierde por paredes, tuberías, conexiones y aislamiento insuficiente. La eficiencia térmica relaciona la energía útil con la suministrada.</p>
+    <p style="margin-top:3em"><a class="btn" style="text-decoration:none;display:inline-block" href="index.html#calculos">Ver estos cálculos con los datos de FAMO</a></p>
+  </article>
+</div>
+
+<footer class="pie"><div class="wrap"><p><b>Diseño de programa de mantenimiento en la empresa FAMO.</b> Instituto Tecnológico Superior de Purísima del Rincón, 2026.</p></div></footer>
+<script>
+addEventListener('scroll',function(){var h=document.documentElement;document.querySelector('.pipebar i').style.transform='scaleX('+h.scrollTop/((h.scrollHeight-h.clientHeight)||1)+')'},{passive:true});
+var L=[].slice.call(document.querySelectorAll('.teo-nav a'));
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){L.forEach(function(a){a.removeAttribute('aria-current')});var a=document.querySelector('.teo-nav a[href="#'+e.target.id+'"]');if(a)a.setAttribute('aria-current','true')}})},{rootMargin:'-20% 0px -70% 0px'});
+[].forEach.call(document.querySelectorAll('article h2[id]'),function(h){io.observe(h)});
+</script>
+</body>
+</html>
